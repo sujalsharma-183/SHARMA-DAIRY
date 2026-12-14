@@ -1,95 +1,2304 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
-    <meta charset="UTF-8">
-    <title>Sharma Dairy | Sironj (M.P)</title>
-    <link rel="stylesheet" href="style.css">
-    <script defer src="script.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SHARMA DOODH DAIRY | Authorized Mother Dairy Agency</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@600;700&family=Oswald:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#F5F2EB',
+            creamDark: '#EAE5D9',
+            charcoal: '#141414',
+            mdBlue: '#0066B3',
+            mdBlueDark: '#004B87',
+            gheeGold: '#E89B15',
+            crimson: '#C82333',
+          },
+          fontFamily: {
+            display: ['Anton', 'Oswald', 'sans-serif'],
+            condensed: ['Oswald', 'sans-serif'],
+            script: ['Caveat', 'cursive'],
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Subtle Paper Grain Texture inspired by editorial print catalogs */
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #F5F2EB;
+      color: #141414;
+      background-image: radial-gradient(rgba(20, 20, 20, 0.045) 1px, transparent 0);
+      background-size: 22px 22px;
+    }
+
+    /* Prevent iOS auto-zoom on input focus (requires >= 16px on small screens) */
+    @media (max-width: 640px) {
+      input[type="text"],
+      input[type="tel"],
+      input[type="number"],
+      input[type="password"] {
+        font-size: 16px !important;
+      }
+    }
+
+    /* Hide native number input spinners for clean mobile touch controls */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    /* Horizontal pill scroll without ugly scrollbar on mobile */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Giant Display Background Typography */
+    .giant-bg-text {
+      font-family: 'Anton', sans-serif;
+      line-height: 0.84;
+      letter-spacing: -0.02em;
+      user-select: none;
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    /* Editorial Stat Box Border */
+    .editorial-box {
+      border: 1.5px solid #141414;
+      background: rgba(245, 242, 235, 0.92);
+      backdrop-filter: blur(4px);
+    }
+
+    /* Custom Scrollbar for horizontal catalog */
+    .catalog-scroll::-webkit-scrollbar {
+      height: 6px;
+    }
+    .catalog-scroll::-webkit-scrollbar-track {
+      background: #EAE5D9;
+      border-radius: 999px;
+    }
+    .catalog-scroll::-webkit-scrollbar-thumb {
+      background: #141414;
+      border-radius: 999px;
+    }
+
+    /* Reveal Animations */
+    .reveal-up {
+      opacity: 0;
+      transform: translateY(34px);
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal-up.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .splatter-pop {
+      opacity: 0;
+      transform: scale(0.72) rotate(-6deg);
+      transition: opacity 0.7s cubic-bezier(0.34, 1.56, 0.64, 1), transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .splatter-pop.is-visible {
+      opacity: 1;
+      transform: scale(1) rotate(0deg);
+    }
+
+    /* Floating Centerpiece Product Motion */
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(1.2deg); }
+    }
+    .product-float {
+      animation: gentleFloat 5.5s ease-in-out infinite;
+    }
+
+    /* Scroll-Driven Traveling Hero Pouch */
+    #traveling-pouch {
+      will-change: transform, opacity;
+      transform-origin: center center;
+      filter: drop-shadow(0 28px 36px rgba(0, 45, 90, 0.24));
+    }
+
+    /* Mobile One-Time Hero-to-Catalog Pouch Animation */
+    #mobile-traveling-pouch {
+      will-change: transform, opacity;
+      transform-origin: center center;
+      filter: drop-shadow(0 20px 26px rgba(0, 45, 90, 0.25));
+    }
+
+    /* Product Card Hover */
+    .product-item {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .product-item:hover {
+      transform: translateY(-10px);
+    }
+  </style>
 </head>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<body>
+<body class="font-sans antialiased selection:bg-mdBlue selection:text-white">
 
-<!-- Navigation -->
-<nav>
-    <div class="logo">Sharma Dairy</div>
-   
-    <div> <a href="tel:9301933166" class="btn">Call Us</a>
-  <a href="https://api.whatsapp.com/send?phone=919301933166" class="btn whatsapp">WhatsApp Us</a></div>
-</nav>
+  <!-- Left Vertical Editorial Scroll Progress Rail (Matches Reference Video Left Rail) -->
+  <div class="hidden lg:flex fixed left-5 top-28 bottom-10 z-30 flex-col items-center pointer-events-none">
+    <div class="w-[1.5px] h-full bg-charcoal/20 relative rounded-full overflow-hidden">
+      <div id="scroll-progress-bar" class="w-full bg-mdBlue transition-all duration-150" style="height: 12%;"></div>
+    </div>
+    <span class="mt-3 text-[10px] font-condensed tracking-widest uppercase text-charcoal/60 [writing-mode:vertical-rl] rotate-180">
+      SHARMA DOODH DAIRY
+    </span>
+  </div>
 
-<!-- Hero -->
-<header>
-    <div class="hero-content">
-        <h1>Trusted Dairy Wholesaler in Sironj (M.P)</h1>
-        <p>
-            Delivering purity, quality, and trust to every shop, hotel, 
-            and household with reliable wholesale supply.
+  <!-- Minimal Top Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-cream/95 backdrop-blur-md border-b border-charcoal/10">
+    <div class="max-w-7xl mx-auto px-3 sm:px-8 py-2.5 sm:py-3 flex items-center justify-between gap-2">
+      <!-- Left: Brand Stamp & Menu -->
+      <div class="flex items-center gap-2 sm:gap-4 min-w-0">
+        <button id="mobile-menu-btn" aria-label="Open Navigation" class="p-2.5 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl hover:bg-charcoal/5 active:bg-charcoal/10 transition shrink-0">
+          <svg class="w-6 h-6 text-charcoal" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" d="M4 7h16M4 12h12M4 17h16" />
+          </svg>
+        </button>
+        <a href="#top" class="flex items-center gap-2 sm:gap-3 group min-w-0">
+          <!-- Mother Dairy Inspired Drop Emblem -->
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-mdBlue flex items-center justify-center shadow-sm group-hover:scale-105 transition shrink-0">
+            <svg class="w-5 h-5 sm:w-6 sm:h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2.5C12 2.5 5 10.2 5 15.2C5 19.1 8.1 22 12 22C15.9 22 19 19.1 19 15.2C19 10.2 12 2.5 12 2.5ZM10.2 18.2C8.6 17.6 7.8 15.9 8.2 14.2C8.4 13.5 9.2 13.7 9.1 14.4C8.9 15.6 9.5 16.7 10.6 17.2C11.2 17.5 10.9 18.5 10.2 18.2Z"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="font-display text-base sm:text-2xl tracking-tight leading-none text-charcoal truncate">
+              SHARMA DOODH DAIRY
+            </div>
+            <div class="flex items-center gap-1 mt-0.5">
+              <span class="inline-block w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-mdBlue shrink-0"></span>
+              <span class="text-[9px] sm:text-xs font-bold uppercase tracking-wider text-mdBlue truncate">
+                Authorized Mother Dairy Agency
+              </span>
+            </div>
+          </div>
+        </a>
+      </div>
+
+      <!-- Center Quick Links (Desktop) -->
+      <nav class="hidden md:flex items-center gap-7 text-xs font-condensed font-bold tracking-widest uppercase text-charcoal/80">
+        <a href="#hero-story" class="hover:text-mdBlue transition">Home</a>
+        <a href="#taste-story" class="hover:text-mdBlue transition">3.0% Fat Purity</a>
+        <a href="#benefits-splatter" class="hover:text-mdBlue transition">Nutrition</a>
+        <a href="#daily-catalog" class="hover:text-mdBlue transition">Product Catalog</a>
+      </nav>
+
+      <!-- Right: Search + Owner Admin + High-Contrast CTA Button -->
+      <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
+        <button id="open-admin-btn" aria-label="Owner Admin Panel" class="px-2.5 sm:px-3 py-2 min-h-[38px] rounded-xl border border-charcoal/25 hover:border-charcoal hover:bg-charcoal hover:text-white active:scale-95 font-condensed font-bold text-[11px] sm:text-xs tracking-wider uppercase transition flex items-center gap-1">
+          <span>ADMIN</span>
+        </button>
+
+        <button id="open-search-btn" aria-label="Search Products" class="p-2.5 min-w-[38px] min-h-[38px] flex items-center justify-center rounded-xl border border-charcoal/20 hover:border-charcoal hover:bg-charcoal hover:text-white active:scale-95 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="7" />
+            <path stroke-linecap="round" d="M20 20l-3.5-3.5" />
+          </svg>
+        </button>
+
+        <button id="open-cart-btn" class="relative bg-mdBlue hover:bg-mdBlueDark active:scale-95 text-white font-condensed font-bold text-xs sm:text-sm tracking-wider uppercase px-3 sm:px-5 py-2.5 min-h-[38px] rounded-xl shadow-sm transition flex items-center gap-1.5 sm:gap-2">
+          <span class="hidden xs:inline sm:inline">INQUIRY</span>
+          <span class="xs:hidden sm:hidden">ORDER</span>
+          <span id="cart-count-badge" class="bg-white text-mdBlue font-sans font-extrabold text-[11px] w-5 h-5 rounded-full flex items-center justify-center">
+            1
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer Navigation -->
+  <div id="mobile-nav-drawer" class="fixed inset-0 z-50 hidden">
+    <div id="mobile-nav-backdrop" class="absolute inset-0 bg-charcoal/60 backdrop-blur-xs"></div>
+    <div class="relative w-72 max-w-[82vw] h-full bg-cream p-6 flex flex-col justify-between shadow-2xl border-r border-charcoal/15">
+      <div>
+        <div class="flex items-center justify-between pb-5 border-b border-charcoal/15">
+          <span class="font-display text-xl">SHARMA DOODH DAIRY</span>
+          <button id="close-mobile-nav" class="p-2 rounded-lg hover:bg-charcoal/10">✕</button>
+        </div>
+        <div class="mt-6 flex flex-col gap-4 font-display text-2xl tracking-wide uppercase">
+          <a href="#hero-story" class="mobile-nav-link hover:text-mdBlue">01. Brand &amp; Hero</a>
+          <a href="#taste-story" class="mobile-nav-link hover:text-mdBlue">02. Toned Milk Purity</a>
+          <a href="#benefits-splatter" class="mobile-nav-link hover:text-mdBlue">03. Key Benefits</a>
+          <a href="#daily-catalog" class="mobile-nav-link hover:text-mdBlue">04. Full Product Catalog</a>
+          <a href="#bulk-supply" class="mobile-nav-link hover:text-mdBlue">05. Wholesale &amp; Supply</a>
+        </div>
+      </div>
+      <div class="p-4 rounded-xl bg-mdBlue text-white">
+        <p class="font-script text-xl text-amber-300">Morning Cold-Chain</p>
+        <p class="text-xs mt-1 leading-relaxed opacity-90">
+          Direct Mother Dairy plant-chilled supply for homes, kirana stores, sweet shops, &amp; cafes.
         </p>
-        <a href="#contact" class="btn">Contact Now</a>
+        <button onclick="openOrderDrawer('bulk')" class="mt-3 w-full py-2 bg-charcoal text-white font-condensed text-xs tracking-widest uppercase rounded-lg">
+          Request Supply Rates
+        </button>
+      </div>
     </div>
-</header>
+  </div>
 
-<!-- About -->
-<section id="about">
-    <h2 class="oval-heading">About Sharma Dairy</h2>
-    <p>
-        Sharma Dairy is one of the leading dairy wholesalers in Sironj (M.P).
-        We supply fresh and certified dairy products with consistent quality 
-        and timely delivery. Our focus is customer satisfaction, transparent 
-        pricing, and long-term business relationships.
-        We also manage bulk supply for marriages, parties, and large events 
-        with proper advance booking and smooth delivery service.
-    </p>
-</section>
-
-<!-- Products -->
-<section id="products">
-    <h2 class="oval-heading">Our Milk Variants & Products</h2>
-    <div class="product-grid">
-        <div>Full Cream Milk</div>
-        <div>Toned Milk</div>
-        <div>Double Toned Milk</div>
-          <div>Gold Milk</div>
-        <div>Skimmed Milk</div>
-        <div>Standardized Milk</div>
-        <div>Curd</div>
-        <div>Paneer</div>
-        <div>Butter</div>
-        <div>Ghee</div>
-        <div>Bulk Supply Available</div>
+  <!-- FIXED SCROLL-DRIVEN HERO PRODUCT OVERLAY (Works smoothly on BOTH Mobile & Desktop!) -->
+  <div id="traveling-pouch-layer" class="fixed inset-0 pointer-events-none z-20 overflow-hidden">
+    <div id="traveling-pouch" class="absolute top-0 left-0 w-[210px] sm:w-[260px] lg:w-[330px] xl:w-[365px]">
+      <img
+        src="40160355_4-mother-dairy-toned-milk.webp"
+        alt="Mother Dairy Toned Milk 3% Fat Pouch - Sharma Doodh Dairy"
+        class="w-full h-auto object-contain select-none"
+        onerror="this.onerror=null; this.src='https://placehold.co/400x520/0066B3/FFFFFF?text=MOTHER+DAIRY+TONED+MILK';"
+      />
     </div>
-</section>
+  </div>
 
-<!-- Agency -->
-<section id="agency">
-    <h2 class="oval-heading">Authorized Mother Dairy Agency</h2>
-    <p>
-        We are an authorized agency partner of Mother Dairy.
-        We supply genuine and original Mother Dairy products at wholesale rates,
-        ensuring quality assurance and trusted sourcing for retailers.
-    </p>
-</section>
+  <!-- MAIN EDITORIAL SCROLL STORY -->
+  <main id="top" class="relative">
 
-<!-- Contact -->
-<section id="contact">
-    <h2 class="oval-heading">Contact Us</h2>
-    <p>Location:SHARMA DOODH DAIRY (near by 
-        :masjid nanni bee , taliya road kalha bajar ward NO.7) Sironj (M.P)</p>
-    <p><a href="https://maps.app.goo.gl/m6RUfTbEmfy3U3hF8">click here to get map location</a></p>
-    <a href="tel:9301933166" class="btn">Call Us</a>
-  <a href="https://api.whatsapp.com/send?phone=919301933166" class="btn whatsapp">WhatsApp Us</a>
-</section>
+    <!-- =====================================================================
+         SECTION 1: MINIMALIST EDITORIAL HERO (Brand Name + Hero Product Only)
+    ====================================================================== -->
+    <section id="hero-story" class="relative min-h-[86vh] lg:min-h-[92vh] flex items-center py-12 lg:py-16 overflow-hidden">
+      <!-- Giant Subtle Background Watermark Typography -->
+      <div aria-hidden="true" class="parallax-text absolute inset-x-0 top-1/2 -translate-y-1/2 flex flex-col items-center justify-center z-0 opacity-[0.07]" data-speed="0.12">
+        <span class="giant-bg-text text-[22vw] lg:text-[17rem] text-mdBlue uppercase tracking-tight whitespace-nowrap">
+          SHARMA DAIRY
+        </span>
+        <span class="giant-bg-text text-[22vw] lg:text-[17rem] text-charcoal uppercase tracking-tight whitespace-nowrap -mt-4">
+          MOTHER DAIRY
+        </span>
+      </div>
 
-<footer>
-    <p>© 2026 Sharma Dairy | All Rights Reserved</p>
-    <p> BY: SUJAL SHARMA </p>
-</footer>
+      <div class="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-8 lg:pl-14">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center">
 
+          <!-- Left: Clean Minimalist Brand Identity -->
+          <div class="lg:col-span-6 text-center lg:text-left">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-mdBlue/10 border border-mdBlue/25 mb-5">
+              <span class="w-2 h-2 rounded-full bg-mdBlue animate-pulse"></span>
+              <span class="font-condensed font-bold text-xs sm:text-sm tracking-widest uppercase text-mdBlue">
+                Authorized Mother Dairy Products Agency
+              </span>
+            </div>
+
+            <h1 class="font-display text-6xl sm:text-7xl xl:text-[6.2rem] text-charcoal uppercase leading-[0.88] tracking-tight">
+              SHARMA<br />
+              <span class="text-mdBlue">DOODH DAIRY</span>
+            </h1>
+
+            <p class="font-script text-3xl sm:text-4xl text-charcoal/85 mt-4 -rotate-1 inline-block">
+              Super in Taste • Super Milk for Every Family
+            </p>
+
+            <div class="mt-8 flex flex-wrap items-center justify-center lg:justify-start gap-4">
+              <a href="#daily-catalog" class="bg-charcoal hover:bg-mdBlue text-white font-condensed font-bold text-sm tracking-widest uppercase px-7 py-4 rounded-xl shadow-md transition">
+                EXPLORE PRODUCT CATALOG
+              </a>
+              <a href="#taste-story" class="inline-flex items-center gap-2 text-xs font-condensed font-bold tracking-widest uppercase text-charcoal/70 hover:text-mdBlue py-3 px-2 transition">
+                <span>SCROLL TO DISCOVER</span>
+                <span class="text-base">↓</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Right: Anchor Slot for Traveling Hero Product Image -->
+          <div class="lg:col-span-6 flex justify-center items-center">
+            <!-- Unified Hero Product Anchor + Static Hero Image (revealed once one-time travel completes) -->
+            <div id="hero-pouch-anchor" class="flex items-center justify-center w-[220px] sm:w-[270px] lg:w-[340px] xl:w-[375px] h-[280px] sm:h-[340px] lg:h-[440px] xl:h-[480px]">
+              <img
+                id="hero-static-pouch"
+                src="40160355_4-mother-dairy-toned-milk.webp"
+                alt="Mother Dairy Toned Milk 3% Fat Pouch"
+                class="w-[210px] sm:w-[260px] lg:w-[330px] xl:w-[365px] h-auto object-contain select-none opacity-0 transition-opacity duration-300 drop-shadow-[0_24px_30px_rgba(0,45,90,0.24)]"
+                onerror="this.onerror=null; this.src='https://placehold.co/400x520/0066B3/FFFFFF?text=MOTHER+DAIRY+TONED+MILK';"
+              />
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 2: SCROLL JOURNEY STAGE — PURITY SPECS & COLD-CHAIN STORY
+         (The Hero Milk Pouch glides right through the center column as you scroll!)
+    ====================================================================== -->
+    <section id="taste-story" class="relative py-24 lg:py-36 overflow-hidden border-t border-charcoal/10">
+      <!-- Giant Oversized Background Display Text -->
+      <div aria-hidden="true" class="parallax-text absolute inset-x-0 top-12 sm:top-8 flex justify-center z-0" data-speed="-0.12">
+        <span class="giant-bg-text text-[22vw] sm:text-[19vw] lg:text-[17.5rem] text-mdBlue/95 uppercase tracking-tight whitespace-nowrap">
+          SUPER MILK
+        </span>
+      </div>
+
+      <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-8 lg:pl-14">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+
+          <!-- Left Column: Quality & Nutrition Spec Box (3.0% Fat, 8.5% SNF, <4°C Chill) -->
+          <div class="lg:col-span-4 reveal-up">
+            <div class="editorial-box rounded-2xl p-6 sm:p-7 shadow-[6px_6px_0px_#141414]">
+              <div class="flex items-center justify-between border-b border-charcoal/20 pb-3 mb-5">
+                <span class="font-condensed font-bold text-xs tracking-widest uppercase text-mdBlue">
+                  TONED MILK SPECS
+                </span>
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded bg-charcoal text-cream">
+                  +F FORTIFIED
+                </span>
+              </div>
+
+              <!-- Spec 1 -->
+              <div class="pb-4 mb-4 border-b border-charcoal/15">
+                <div class="text-xs font-bold uppercase tracking-wider text-charcoal/70">
+                  MILK FAT <span class="font-normal text-charcoal/50">(Min.)</span>
+                </div>
+                <div class="grid grid-cols-12 gap-3 items-center mt-1">
+                  <div class="col-span-5 font-display text-4xl sm:text-5xl text-mdBlue tracking-tight">
+                    3.0%
+                  </div>
+                  <div class="col-span-7 text-xs leading-relaxed text-charcoal/80">
+                    Light, balanced daily nutrition ideal for tea, coffee, shakes, and everyday family health.
+                  </div>
+                </div>
+              </div>
+
+              <!-- Spec 2 -->
+              <div class="pb-4 mb-4 border-b border-charcoal/15">
+                <div class="text-xs font-bold uppercase tracking-wider text-charcoal/70">
+                  SNF <span class="font-normal text-charcoal/50">(Solids-Not-Fat)</span>
+                </div>
+                <div class="grid grid-cols-12 gap-3 items-center mt-1">
+                  <div class="col-span-5 font-display text-4xl sm:text-5xl text-charcoal tracking-tight">
+                    8.5%
+                  </div>
+                  <div class="col-span-7 text-xs leading-relaxed text-charcoal/80">
+                    Rich in natural milk protein &amp; bio-available calcium for growing kids and active lifestyles.
+                  </div>
+                </div>
+              </div>
+
+              <!-- Spec 3 -->
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider text-charcoal/70">
+                  COLD-CHAIN <span class="font-normal text-charcoal/50">(Plant to Door)</span>
+                </div>
+                <div class="grid grid-cols-12 gap-3 items-center mt-1">
+                  <div class="col-span-5 font-display text-4xl sm:text-5xl text-crimson tracking-tight">
+                    &lt;4°C
+                  </div>
+                  <div class="col-span-7 text-xs leading-relaxed text-charcoal/80">
+                    Maintained chilled from Mother Dairy’s automated plant to Sharma Doodh Dairy’s morning crates.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Center Column: Mid-Journey Waypoint Anchor for Traveling Product -->
+          <div class="lg:col-span-4 flex justify-center items-center">
+            <div id="mid-pouch-anchor" class="w-[180px] h-[60px] lg:w-[290px] lg:h-[380px]"></div>
+          </div>
+
+          <!-- Right Column: Editorial Agency Story + 5:00 AM Dispatch Card -->
+          <div class="lg:col-span-4 reveal-up bg-cream/90 lg:bg-transparent p-5 sm:p-6 lg:p-0 rounded-2xl">
+            <p class="font-script text-3xl text-mdBlue font-bold">
+              Direct From Plant To Your Kitchen
+            </p>
+            <h2 class="font-display text-4xl sm:text-5xl text-charcoal uppercase tracking-tight leading-none mt-1">
+              EVERY MORNING AT 5:00 AM
+            </h2>
+            <p class="mt-4 text-sm sm:text-[15px] leading-relaxed text-charcoal/85 font-medium">
+              As an <strong class="text-charcoal">Authorized Mother Dairy Products Agency</strong>, Sharma Doodh Dairy receives sealed, batch-verified refrigerated crates before dawn—ensuring pure, unadulterated dairy products for households, retailers, and sweet shops.
+            </p>
+
+            <!-- Interactive Cold-Chain Story Card -->
+            <div onclick="openStoryModal()" class="mt-6 group cursor-pointer flex items-center gap-4 p-3.5 rounded-2xl bg-white border-2 border-charcoal shadow-[4px_4px_0px_#141414] hover:border-mdBlue transition">
+              <div class="w-12 h-12 rounded-xl bg-crimson text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+                <svg class="w-6 h-6 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M8 5v14l11-7z"/>
+                </svg>
+              </div>
+              <div>
+                <span class="text-[10px] font-condensed font-bold uppercase tracking-widest text-mdBlue block">
+                  COLD-CHAIN PROMISE
+                </span>
+                <span class="font-display text-lg uppercase text-charcoal group-hover:text-mdBlue transition">
+                  How We Maintain &lt;4°C Freshness →
+                </span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 3: ORGANIC PAINT-SPLATTER CALLOUTS
+    ====================================================================== -->
+    <section id="benefits-splatter" class="relative py-20 lg:py-28 overflow-hidden">
+      <div class="max-w-7xl mx-auto px-4 sm:px-8 lg:pl-14">
+        <div class="text-center mb-12 reveal-up">
+          <span class="font-script text-3xl text-mdBlue font-bold">Why Families &amp; Retailers Trust Us</span>
+          <h2 class="font-display text-4xl sm:text-6xl uppercase text-charcoal tracking-tight mt-1">
+            THE MOTHER DAIRY STANDARD
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-10 items-center">
+
+          <!-- Splatter 1: Mother Dairy Blue -->
+          <div class="splatter-pop relative flex items-center justify-center min-h-[290px] p-6">
+            <svg viewBox="0 0 360 320" class="absolute inset-0 w-full h-full drop-shadow-lg" preserveAspectRatio="none">
+              <path d="M48,68 C22,42 74,18 118,34 C156,12 214,16 248,42 C296,26 342,58 326,104 C354,138 344,198 312,226 C332,272 284,308 236,288 C194,316 128,312 94,284 C44,304 12,262 34,216 C8,176 16,112 48,68 Z" fill="#0066B3"/>
+              <circle cx="24" cy="42" r="9" fill="#0066B3"/>
+              <circle cx="338" cy="264" r="11" fill="#0066B3"/>
+            </svg>
+            <div class="relative z-10 text-center text-white max-w-[235px]">
+              <h3 class="font-display text-2xl sm:text-3xl uppercase tracking-wide text-amber-300">
+                VITAMIN A &amp; D FORTIFIED
+              </h3>
+              <p class="mt-2.5 text-xs sm:text-sm leading-relaxed font-medium text-white/95">
+                Enriched with essential micronutrients (+F certified) to support daily immunity, bone health, and family wellness.
+              </p>
+            </div>
+          </div>
+
+          <!-- Splatter 2: Golden Ghee Yellow / Amber -->
+          <div class="splatter-pop relative flex items-center justify-center min-h-[300px] p-6" style="transition-delay: 140ms;">
+            <svg viewBox="0 0 360 320" class="absolute inset-0 w-full h-full drop-shadow-lg" preserveAspectRatio="none">
+              <path d="M62,48 C98,16 168,14 212,38 C264,18 326,48 318,98 C352,136 348,204 314,242 C328,286 274,314 224,292 C176,318 112,310 78,278 C32,292 10,244 32,198 C12,152 24,84 62,48 Z" fill="#E89B15"/>
+              <circle cx="334" cy="46" r="10" fill="#E89B15"/>
+              <circle cx="28" cy="284" r="8" fill="#E89B15"/>
+            </svg>
+            <div class="relative z-10 text-center text-charcoal max-w-[235px]">
+              <h3 class="font-display text-2xl sm:text-3xl uppercase tracking-wide text-charcoal">
+                25+ QUALITY TESTS
+              </h3>
+              <p class="mt-2.5 text-xs sm:text-sm leading-relaxed font-semibold text-charcoal/90">
+                Every batch undergoes strict automated lab checks for purity, freshness, and zero adulteration before dispatch.
+              </p>
+            </div>
+          </div>
+
+          <!-- Splatter 3: Charcoal Ink Black -->
+          <div class="splatter-pop relative flex items-center justify-center min-h-[290px] p-6" style="transition-delay: 280ms;">
+            <svg viewBox="0 0 360 320" class="absolute inset-0 w-full h-full drop-shadow-lg" preserveAspectRatio="none">
+              <path d="M54,56 C92,22 154,24 196,42 C248,18 316,42 322,94 C354,132 344,196 310,232 C334,274 286,312 234,292 C188,316 122,312 86,282 C36,298 10,254 30,206 C10,162 20,94 54,56 Z" fill="#141414"/>
+              <circle cx="340" cy="180" r="8" fill="#141414"/>
+              <circle cx="42" cy="26" r="7" fill="#141414"/>
+            </svg>
+            <div class="relative z-10 text-center text-white max-w-[235px]">
+              <h3 class="font-display text-2xl sm:text-3xl uppercase tracking-wide text-gheeGold">
+                COMPLETE AGENCY RANGE
+              </h3>
+              <p class="mt-2.5 text-xs sm:text-sm leading-relaxed font-medium text-white/90">
+                From daily milk pouches to pure ghee, paneer, dahi, butter, cheese, and chilled lassi—all under one roof.
+              </p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 4: COMPLETE MOTHER DAIRY PRODUCT CATALOG (NO PRICES DISPLAYED)
+    ====================================================================== -->
+    <section id="daily-catalog" class="relative py-20 lg:py-28 border-t border-charcoal/15 bg-creamDark/45">
+      <div class="max-w-7xl mx-auto px-4 sm:px-8 lg:pl-14">
+
+        <!-- Section Header -->
+        <div class="text-center reveal-up">
+          <p class="font-script text-3xl sm:text-4xl text-mdBlue font-bold">
+            Authorized Agency Lineup • Retail &amp; Institutional Supply
+          </p>
+          <h2 class="font-display text-5xl sm:text-7xl text-charcoal uppercase tracking-tight leading-none mt-1">
+            MOTHER DAIRY CATALOG
+          </h2>
+          <p class="mt-3 text-sm text-charcoal/75 max-w-2xl mx-auto">
+            Browse our complete Mother Dairy product range available at <strong class="text-charcoal">Sharma Doodh Dairy</strong>. Select items and pack variants to build your daily supply or wholesale rate inquiry list.
+          </p>
+        </div>
+
+        <!-- Featured Hero Product Landing Banner (Where the Traveling Hero Pouch Settles!) -->
+        <div class="mt-10 sm:mt-12 editorial-box rounded-3xl p-5 sm:p-8 lg:p-10 shadow-[6px_6px_0px_#141414] sm:shadow-[8px_8px_0px_#141414] bg-white/90">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+            <!-- Destination Anchor for Traveling Pouch + Static Catalog Image -->
+            <div class="lg:col-span-4 flex justify-center items-center">
+              <div id="catalog-pouch-anchor" class="flex items-center justify-center w-[170px] sm:w-[200px] lg:w-[220px] h-[215px] sm:h-[255px] lg:h-[280px]">
+                <img
+                  id="catalog-static-pouch"
+                  src="40160355_4-mother-dairy-toned-milk.webp"
+                  alt="Mother Dairy Toned Milk 3% Fat"
+                  class="w-[165px] sm:w-[195px] lg:w-[215px] xl:w-[235px] h-auto object-contain select-none opacity-0 transition-opacity duration-300 drop-shadow-[0_18px_24px_rgba(0,45,90,0.22)]"
+                  onerror="this.onerror=null; this.src='https://placehold.co/320x420/0066B3/FFFFFF?text=TONED+MILK';"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter Bar + Inline Quick Search (Mobile-Friendly Horizontal Pill Scroller) -->
+        <div class="mt-10 sm:mt-12 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 sm:gap-4 reveal-up">
+          <!-- Category Filter Pills -->
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap" id="category-filters">
+            <button data-cat="all" class="filter-btn active shrink-0 bg-charcoal text-white font-condensed font-bold text-xs sm:text-sm tracking-widest uppercase px-4 py-2.5 min-h-[40px] rounded-full transition">
+              All Products (24)
+            </button>
+            <button data-cat="milk" class="filter-btn shrink-0 bg-white hover:bg-charcoal hover:text-white text-charcoal border border-charcoal/20 font-condensed font-bold text-xs sm:text-sm tracking-widest uppercase px-4 py-2.5 min-h-[40px] rounded-full transition">
+              Fresh &amp; UHT Milk
+            </button>
+            <button data-cat="curd-lassi" class="filter-btn shrink-0 bg-white hover:bg-charcoal hover:text-white text-charcoal border border-charcoal/20 font-condensed font-bold text-xs sm:text-sm tracking-widest uppercase px-4 py-2.5 min-h-[40px] rounded-full transition">
+              Curd, Chaach &amp; Lassi
+            </button>
+            <button data-cat="paneer-butter" class="filter-btn shrink-0 bg-white hover:bg-charcoal hover:text-white text-charcoal border border-charcoal/20 font-condensed font-bold text-xs sm:text-sm tracking-widest uppercase px-4 py-2.5 min-h-[40px] rounded-full transition">
+              Paneer, Butter &amp; Cheese
+            </button>
+            <button data-cat="ghee-dairy" class="filter-btn shrink-0 bg-white hover:bg-charcoal hover:text-white text-charcoal border border-charcoal/20 font-condensed font-bold text-xs sm:text-sm tracking-widest uppercase px-4 py-2.5 min-h-[40px] rounded-full transition">
+              Ghee &amp; Dairy Whitener
+            </button>
+            <button data-cat="flavoured" class="filter-btn shrink-0 bg-white hover:bg-charcoal hover:text-white text-charcoal border border-charcoal/20 font-condensed font-bold text-xs sm:text-sm tracking-widest uppercase px-4 py-2.5 min-h-[40px] rounded-full transition">
+              Flavoured Beverages
+            </button>
+          </div>
+
+          <!-- Inline Catalog Filter Input -->
+          <div class="relative w-full lg:w-72">
+            <input
+              id="inline-catalog-search"
+              type="text"
+              placeholder="Filter products (e.g. Paneer, Ghee)..."
+              class="w-full pl-4 pr-10 py-2.5 rounded-full bg-white border border-charcoal/25 text-xs font-semibold focus:outline-none focus:border-mdBlue"
+            />
+            <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-charcoal/45 text-xs">⌕</span>
+          </div>
+        </div>
+
+        <!-- Full Mother Dairy Product Catalog Grid (Strictly No Prices) -->
+        <div id="catalog-grid" class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+          <!-- Rendered dynamically via JavaScript -->
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 5: WHOLESALE, KIRANA & EVENT BULK SUPPLY + FOOTER
+    ====================================================================== -->
+    <section id="bulk-supply" class="relative py-20 lg:py-24 border-t border-charcoal/15">
+      <div class="max-w-7xl mx-auto px-4 sm:px-8 lg:pl-14">
+        <div class="editorial-box rounded-3xl p-7 sm:p-10 lg:p-12 bg-charcoal text-cream shadow-[8px_8px_0px_#0066B3]">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div class="lg:col-span-8">
+              <span class="font-script text-3xl text-gheeGold">Morning Route &amp; Event Dispatch</span>
+              <h2 class="font-display text-4xl sm:text-6xl uppercase tracking-tight text-white mt-1">
+                BULK &amp; INSTITUTIONAL SUPPLY
+              </h2>
+              <p class="mt-3 text-sm sm:text-base text-cream/80 max-w-2xl leading-relaxed">
+                Supplying fresh Mother Dairy crates, 15kg Ghee tins, bulk Malai Paneer, and Dahi tubs to kirana retailers, halwais, cafes, hostels, and wedding caterers with guaranteed early-morning cold-chain delivery.
+              </p>
+            </div>
+            <div class="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col gap-3">
+              <button onclick="openOrderDrawer('bulk')" class="w-full bg-mdBlue hover:bg-mdBlueDark text-white font-condensed font-bold text-sm tracking-widest uppercase py-4 px-6 rounded-xl shadow-lg transition">
+                BUILD BULK WHATSAPP ORDER →
+              </button>
+              <a href="tel:+919301933166" class="w-full text-center border border-cream/30 hover:border-white text-cream font-condensed font-bold text-sm tracking-widest uppercase py-3.5 px-6 rounded-xl transition">
+                CALL AGENCY DESK
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <footer class="mt-14 pt-8 border-t border-charcoal/15 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-charcoal/70">
+          <div>
+            <span class="font-display text-lg text-charcoal uppercase tracking-wide">SHARMA DOODH DAIRY</span>
+            <span class="mx-2">•</span>
+            <span>Authorized Mother Dairy Products Agency</span>
+          </div>
+          <div>
+            Daily Cold-Chain Dispatch: 5:00 AM – 10:00 PM
+          </div>
+        </footer>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =====================================================================
+       DRAWER: INTERACTIVE ORDER & WHOLESALE INQUIRY BUILDER (MOBILE FULL-HEIGHT SHEET)
+  ====================================================================== -->
+  <div id="order-drawer" class="fixed inset-0 z-50 hidden">
+    <div id="order-drawer-backdrop" class="absolute inset-0 bg-charcoal/65 backdrop-blur-xs"></div>
+    <div class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-cream border-l-0 sm:border-l-2 border-charcoal shadow-2xl flex flex-col h-[100dvh] max-h-[100dvh]">
+      <!-- Drawer Header -->
+      <div class="px-4 py-3.5 sm:p-5 bg-charcoal text-white flex items-center justify-between shrink-0">
+        <div>
+          <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-gheeGold">Sharma Doodh Dairy</span>
+          <h3 class="font-display text-xl sm:text-2xl uppercase leading-none mt-0.5">Order &amp; Supply Inquiry</h3>
+        </div>
+        <button id="close-cart-btn" aria-label="Close Order Drawer" class="w-10 h-10 flex items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-lg">✕</button>
+      </div>
+
+      <!-- Mode Switcher & Search (Compact on Mobile so Product List gets Maximum Screen Space) -->
+      <div class="px-4 pt-2.5 pb-2 bg-cream border-b border-charcoal/10 shrink-0">
+        <div class="grid grid-cols-2 p-1 rounded-xl bg-charcoal/10 font-condensed font-bold text-xs tracking-wider uppercase">
+          <button id="mode-retail-btn" onclick="setOrderMode('retail')" class="py-2 rounded-lg bg-charcoal text-white transition">
+            Home / Mixed Order
+          </button>
+          <button id="mode-bulk-btn" onclick="setOrderMode('bulk')" class="py-2 rounded-lg text-charcoal transition">
+            Wholesale / Crate Bulk
+          </button>
+        </div>
+        <p id="order-mode-note" class="mt-1.5 text-[11px] leading-snug text-charcoal/75 hidden sm:block">
+          Mix Crates + Loose Packets freely on any item! Top fast-moving daily products are pinned at the top.
+        </p>
+        <div class="mt-2 flex items-center gap-2">
+          <input
+            id="drawer-product-filter"
+            type="text"
+            placeholder="Search milk, dahi, paneer, ghee..."
+            class="w-full px-3 py-2 text-sm rounded-xl bg-white border border-charcoal/20 focus:outline-none focus:border-mdBlue"
+          />
+          <button onclick="clearCartQuantities()" class="shrink-0 px-3 py-2 min-h-[38px] text-xs font-condensed font-bold uppercase tracking-wider rounded-xl border border-charcoal/20 bg-white hover:bg-crimson hover:text-white hover:border-crimson active:scale-95 transition">
+            Reset 0
+          </button>
+        </div>
+      </div>
+
+      <!-- Cart Items List (All 24 Catalog Products Available Directly with Smooth Mobile Scrolling) -->
+      <div id="cart-items-container" class="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 py-2.5 space-y-2.5">
+        <!-- Items injected dynamically -->
+      </div>
+
+      <!-- Customer Details & Direct WhatsApp Dispatch (Collapsible / Compact Mobile Checkout Footer) -->
+      <div class="px-4 py-3 sm:p-4 bg-white border-t-2 border-charcoal/15 space-y-2 shrink-0 shadow-[0_-6px_20px_rgba(0,0,0,0.06)]">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-charcoal/70 block">Order Summary</span>
+            <span id="drawer-summary-subtext" class="text-xs font-bold text-mdBlue">0 Crates • 2 Loose Pkts</span>
+          </div>
+          <span class="text-[11px] font-condensed font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-cream text-charcoal border border-charcoal/15">
+            Rate on WhatsApp
+          </span>
+        </div>
+
+        <div id="drawer-validation-error" class="hidden p-2 rounded-xl bg-crimson/10 border border-crimson/35 text-[11px] font-bold text-crimson">
+          Please enter valid details or add at least 1 item.
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <input id="cust-name" type="text" placeholder="Name / Firm *" class="px-3 py-2 rounded-xl border border-charcoal/25 focus:outline-none focus:border-mdBlue" />
+          <input id="cust-phone" type="tel" inputmode="numeric" maxlength="10" placeholder="10-Digit Mobile *" class="px-3 py-2 rounded-xl border border-charcoal/25 focus:outline-none focus:border-mdBlue" />
+        </div>
+        <input id="cust-address" type="text" placeholder="Locality / Shop Address / Route" class="w-full px-3 py-2 rounded-xl border border-charcoal/25 focus:outline-none focus:border-mdBlue" />
+
+        <div id="order-confirmation-box" class="hidden p-2.5 rounded-xl bg-emerald-50 border border-emerald-600/30 text-[11px] text-emerald-950">
+          <p class="font-bold">✓ Opening WhatsApp with Your Verified Itemized Bill!</p>
+        </div>
+
+        <button onclick="sendOrderToWhatsApp()" class="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-condensed font-bold text-sm sm:text-base tracking-widest uppercase py-3.5 rounded-xl shadow-md transition flex items-center justify-center gap-2">
+          <svg class="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24">
+            <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.758.459 3.477 1.332 4.992L2 22l5.188-1.359a9.927 9.927 0 0 0 4.843 1.258h.004c5.515 0 9.969-4.453 9.969-9.969A9.93 9.93 0 0 0 19.08 4.91 9.926 9.926 0 0 0 12.031 2zm5.82 14.277c-.246.695-1.434 1.328-1.988 1.414-.508.078-1.148.113-1.855-.113-.43-.137-.98-.32-1.688-.625-2.973-1.281-4.914-4.273-5.063-4.473-.148-.199-1.207-1.605-1.207-3.063 0-1.457.762-2.172 1.031-2.469.27-.297.59-.371.785-.371.195 0 .391.004.563.012.18.008.422-.07.66.504.246.59.836 2.043.91 2.191.074.148.125.32.023.52-.098.199-.148.32-.297.492-.148.172-.312.383-.445.516-.148.148-.305.309-.133.605.176.297.777 1.281 1.668 2.074 1.148 1.023 2.113 1.34 2.41 1.488.297.148.469.125.641-.074.172-.199.738-.859.934-1.156.195-.297.391-.246.66-.148.27.098 1.719.809 2.012.957.297.148.492.223.566.348.074.125.074.719-.172 1.414z"/>
+          </svg>
+          <span>SEND ORDER ON WHATSAPP</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Banner -->
+  <div id="toast-banner" class="fixed bottom-5 right-5 z-50 translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-charcoal text-white px-4 py-3 rounded-xl shadow-xl border border-white/15 flex items-center gap-2.5 text-xs font-semibold">
+      <span class="w-2 h-2 rounded-full bg-gheeGold"></span>
+      <span id="toast-message">Added to inquiry list</span>
+    </div>
+  </div>
+
+  <!-- Quick Catalog Search Modal -->
+  <div id="search-modal" class="fixed inset-0 z-50 hidden items-start justify-center pt-20 px-4">
+    <div id="search-backdrop" class="absolute inset-0 bg-charcoal/70 backdrop-blur-xs"></div>
+    <div class="relative w-full max-w-xl bg-cream rounded-2xl border-2 border-charcoal p-5 shadow-2xl z-10">
+      <div class="flex items-center gap-3 border-b border-charcoal/20 pb-3">
+        <span class="text-lg">🔍</span>
+        <input id="catalog-search-input" type="text" placeholder="Search Mother Dairy Milk, Paneer, Ghee, Dahi, Lassi..." class="w-full bg-transparent text-sm font-semibold focus:outline-none" />
+        <button id="close-search-btn" class="text-xs font-bold uppercase px-2 py-1 rounded hover:bg-charcoal/10">ESC</button>
+      </div>
+      <div id="search-results-list" class="mt-3 max-h-72 overflow-y-auto divide-y divide-charcoal/10"></div>
+    </div>
+  </div>
+
+  <!-- Cold-Chain Story Modal -->
+  <div id="story-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div onclick="closeStoryModal()" class="absolute inset-0 bg-charcoal/75 backdrop-blur-xs"></div>
+    <div class="relative w-full max-w-lg bg-cream rounded-2xl border-2 border-charcoal p-6 sm:p-8 shadow-2xl z-10">
+      <div class="flex items-center justify-between">
+        <span class="font-script text-2xl text-mdBlue font-bold">Sharma Doodh Dairy Cold-Chain</span>
+        <button onclick="closeStoryModal()" class="p-1.5 rounded-lg hover:bg-charcoal/10">✕</button>
+      </div>
+      <h3 class="font-display text-3xl uppercase mt-1">FROM PLANT CHILLERS TO YOUR DOOR</h3>
+      <p class="mt-3 text-sm text-charcoal/80 leading-relaxed">
+        Every pouch of Mother Dairy Toned Milk arrives at <strong>Sharma Doodh Dairy</strong> in insulated refrigerated vehicles before 5:00 AM. Stored strictly below 4°C, our crates preserve natural freshness, zero-preservative purity, and rich creamy taste for your family.
+      </p>
+      <div class="mt-5 grid grid-cols-3 gap-3 text-center">
+        <div class="p-3 rounded-xl bg-white border border-charcoal/15">
+          <div class="font-display text-2xl text-mdBlue">3.0%</div>
+          <div class="text-[11px] font-bold uppercase text-charcoal/70">Balanced Fat</div>
+        </div>
+        <div class="p-3 rounded-xl bg-white border border-charcoal/15">
+          <div class="font-display text-2xl text-charcoal">25+</div>
+          <div class="text-[11px] font-bold uppercase text-charcoal/70">Quality Checks</div>
+        </div>
+        <div class="p-3 rounded-xl bg-white border border-charcoal/15">
+          <div class="font-display text-2xl text-crimson">&lt;4°C</div>
+          <div class="text-[11px] font-bold uppercase text-charcoal/70">Chilled Supply</div>
+        </div>
+      </div>
+      <button onclick="closeStoryModal()" class="mt-6 w-full bg-charcoal text-white font-condensed font-bold text-xs tracking-widest uppercase py-3 rounded-xl">
+        BACK TO CATALOG
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // OWNER WHATSAPP CONFIGURATION & INTEGER PAISE FINANCIAL ENGINE
+    // =========================================================================
+    const OWNER_WHATSAPP_NUMBER = '919301933166';
+    const STORAGE_KEY_RATES = 'sdd_agency_rates_v1';
+
+    // Exact integer-paise helpers to eliminate JavaScript floating-point drift
+    function toPaise(rupees) {
+      return Math.round((Number(rupees) || 0) * 100);
+    }
+
+    function formatRupees(paise) {
+      const exact = Math.round(paise) / 100;
+      const hasDecimals = Math.round(paise) % 100 !== 0;
+      return `₹${exact.toLocaleString('en-IN', {
+        minimumFractionDigits: hasDecimals ? 2 : 0,
+        maximumFractionDigits: hasDecimals ? 2 : 0
+      })}`;
+    }
+
+    // Check if half-crate (0.5) produces an exact whole number of packets
+    function supportsHalfCrate(prod) {
+      return prod && Number(prod.packsPerCrate) > 1 && (Number(prod.packsPerCrate) % 2 === 0);
+    }
+
+    // Sanitize crate input: prevents NaN, negatives, Infinity, and impossible half-packets
+    function sanitizeCrateValue(prod, rawVal) {
+      const num = Number(rawVal);
+      if (!Number.isFinite(num) || num <= 0) return 0;
+      const capped = Math.min(num, 999);
+      if (supportsHalfCrate(prod)) {
+        return Math.round(capped * 2) / 2; // Strictly 0.5 steps (e.g. 0.5, 1.0, 2.5)
+      }
+      return Math.round(capped); // Strictly whole units for odd/bulk tins (e.g. 15kg Tin, 25-pack)
+    }
+
+    // Sanitize loose packet input: strictly non-negative whole integers
+    function sanitizeLooseValue(rawVal) {
+      const num = Number(rawVal);
+      if (!Number.isFinite(num) || num <= 0) return 0;
+      return Math.min(Math.round(num), 9999);
+    }
+
+    // Calculate exact line total in paise (zero floating-point error)
+    function calculateItemPaise(prod, cratesQty, looseQty) {
+      const cleanCrates = sanitizeCrateValue(prod, cratesQty);
+      const cleanLoose = sanitizeLooseValue(looseQty);
+      const cratePaise = Math.round(cleanCrates * toPaise(prod.bulkPrice));
+      const loosePaise = cleanLoose * toPaise(prod.price);
+      return cratePaise + loosePaise;
+    }
+
+    // EDITABLE PRODUCT PRICE LIST (Retail Single Unit vs Wholesale Crate / Bulk Pack + Packs Per Crate)
+    const PRODUCTS = [
+      // FRESH & UHT MILK
+      {
+        id: 'toned-milk',
+        name: 'Mother Dairy Toned Milk',
+        category: 'milk',
+        badge: '3.0% FAT • DAILY TOP SELLER',
+        fastMoving: true,
+        pack: '500ml / 1L Polypack • Crate (12L)',
+        unitLabel: '1L Pack',
+        price: 56,
+        bulkUnitLabel: 'Crate (12×1L)',
+        packsPerCrate: 12,
+        bulkPrice: 648,
+        color: '#0066B3',
+        accent: '#0088CC',
+        shape: 'hero-img',
+        desc: 'Super in Taste, Super Milk for Family. Fortified with Vitamin A & D for balanced everyday nutrition.'
+      },
+      {
+        id: 'full-cream-milk',
+        name: 'Full Cream Milk',
+        category: 'milk',
+        badge: '6.0% FAT • DAILY TOP SELLER',
+        fastMoving: true,
+        pack: '500ml / 1L • Crate (12L)',
+        unitLabel: '1L Pack',
+        price: 68,
+        bulkUnitLabel: 'Crate (12×1L)',
+        packsPerCrate: 12,
+        bulkPrice: 792,
+        color: '#C82333',
+        accent: '#0066B3',
+        shape: 'pouch',
+        desc: 'Rich, creamy 6.0% butterfat milk ideal for thick malai, homemade paneer, sweets, and rich tea.'
+      },
+      {
+        id: 'standardized-milk',
+        name: 'Standardized Milk (Super Tea+)',
+        category: 'milk',
+        badge: '4.5% FAT • DAILY TOP SELLER',
+        fastMoving: true,
+        pack: '500ml / 1L • Crate (12L)',
+        unitLabel: '1L Pack',
+        price: 62,
+        bulkUnitLabel: 'Crate (12×1L)',
+        packsPerCrate: 12,
+        bulkPrice: 720,
+        color: '#15803D',
+        accent: '#0066B3',
+        shape: 'pouch',
+        desc: 'Versatile 4.5% fat milk balancing rich taste and smooth consistency for daily household & cafe use.'
+      },
+      {
+        id: 'cow-milk',
+        name: 'Fresh Cow Milk',
+        category: 'milk',
+        badge: '3.5% FAT • DAILY TOP SELLER',
+        fastMoving: true,
+        pack: '500ml / 1L • Crate (12L)',
+        unitLabel: '1L Pack',
+        price: 58,
+        bulkUnitLabel: 'Crate (12×1L)',
+        packsPerCrate: 12,
+        bulkPrice: 672,
+        color: '#D97706',
+        accent: '#15803D',
+        shape: 'pouch',
+        desc: 'Pure, wholesome cow milk known for light digestibility and natural golden richness for kids & elders.'
+      },
+      {
+        id: 'double-toned-milk',
+        name: 'Double Toned Milk (DTM 170ml)',
+        category: 'milk',
+        badge: '1.5% FAT • 70 PKTS/CRATE',
+        fastMoving: true,
+        pack: '170ml Pouch • Crate (70 Pkts ≈ 12kg)',
+        unitLabel: '170ml Pack',
+        price: 10,
+        bulkUnitLabel: 'Crate (70×170ml)',
+        packsPerCrate: 70,
+        bulkPrice: 650,
+        color: '#0D9488',
+        accent: '#0066B3',
+        shape: 'pouch',
+        desc: 'Low-fat, high-SNF 170ml daily pack (70 packets per 12kg crate) ideal for homes, tea stalls & retail.'
+      },
+      {
+        id: 'uht-toned-milk',
+        name: 'UHT Toned Milk Tetra Pack',
+        category: 'milk',
+        badge: 'LONG SHELF LIFE • UHT',
+        fastMoving: false,
+        pack: '1L Tetra Pak (Case of 12)',
+        unitLabel: '1L Tetra',
+        price: 72,
+        bulkUnitLabel: 'Case (12×1L)',
+        packsPerCrate: 12,
+        bulkPrice: 828,
+        color: '#005FA8',
+        accent: '#E89B15',
+        shape: 'tetra',
+        desc: 'Zero-preservative UHT treated milk that stays fresh without refrigeration until opened.'
+      },
+
+      // CURD, CHAACH & LASSI
+      {
+        id: 'classic-dahi',
+        name: 'Classic Thick Dahi',
+        category: 'curd-lassi',
+        badge: 'PROBIOTIC • DAILY TOP SELLER',
+        fastMoving: true,
+        pack: '200g / 400g Cup • Crate (24×400g)',
+        unitLabel: '400g Cup',
+        price: 38,
+        bulkUnitLabel: 'Crate (24×400g)',
+        packsPerCrate: 24,
+        bulkPrice: 840,
+        color: '#0066B3',
+        accent: '#F8B526',
+        shape: 'tub',
+        desc: 'Smooth, thick-set probiotic curd cultured from pasteurized milk for meals, raita, and kadhi.'
+      },
+      {
+        id: 'ultimate-dahi',
+        name: 'Ultimate Rich Dahi',
+        category: 'curd-lassi',
+        badge: 'EXTRA CREAMY • PREMIUM',
+        fastMoving: false,
+        pack: '400g Tub / 1kg Tub • Crate (12×1kg)',
+        unitLabel: '1kg Tub',
+        price: 105,
+        bulkUnitLabel: 'Crate (12×1kg)',
+        packsPerCrate: 12,
+        bulkPrice: 1180,
+        color: '#1E3A8A',
+        accent: '#E89B15',
+        shape: 'tub',
+        desc: 'Indulgent, extra-thick curd with rich creamy texture crafted for festive feasts and gourmet dining.'
+      },
+      {
+        id: 'tadka-chaach',
+        name: 'Tadka Chaach (Spiced)',
+        category: 'curd-lassi',
+        badge: 'ROASTED JEERA • TOP SELLER',
+        fastMoving: true,
+        pack: '425ml Pack • Crate (24×425ml)',
+        unitLabel: '425ml Pack',
+        price: 20,
+        bulkUnitLabel: 'Crate (24×425ml)',
+        packsPerCrate: 24,
+        bulkPrice: 432,
+        color: '#15803D',
+        accent: '#F8B526',
+        shape: 'pouch',
+        desc: 'Refreshing spiced buttermilk blended with roasted cumin, mint, and black salt.'
+      },
+      {
+        id: 'plain-chaach',
+        name: 'Plain Salted Chaach',
+        category: 'curd-lassi',
+        badge: 'COOLING • LIGHT',
+        fastMoving: false,
+        pack: '425ml Pouch • Crate (24×425ml)',
+        unitLabel: '425ml Pack',
+        price: 18,
+        bulkUnitLabel: 'Crate (24×425ml)',
+        packsPerCrate: 24,
+        bulkPrice: 384,
+        color: '#0284C7',
+        accent: '#16A34A',
+        shape: 'pouch',
+        desc: 'Traditional light buttermilk ideal for post-meal digestion and summer hydration.'
+      },
+      {
+        id: 'sweet-lassi',
+        name: 'Creamy Sweet Lassi',
+        category: 'curd-lassi',
+        badge: 'TRADITIONAL • CHILLED',
+        fastMoving: false,
+        pack: '200ml Pack • Case (30×200ml)',
+        unitLabel: '200ml Pack',
+        price: 25,
+        bulkUnitLabel: 'Case (30×200ml)',
+        packsPerCrate: 30,
+        bulkPrice: 675,
+        color: '#C82333',
+        accent: '#F8B526',
+        shape: 'tub',
+        desc: 'Rich, frothy Punjabi-style sweet lassi churned from fresh Mother Dairy curd.'
+      },
+      {
+        id: 'mishti-doi',
+        name: 'Authentic Mishti Doi',
+        category: 'curd-lassi',
+        badge: 'CARAMELIZED • DESSERT',
+        fastMoving: false,
+        pack: '400g Cup • Crate (12×400g)',
+        unitLabel: '400g Cup',
+        price: 55,
+        bulkUnitLabel: 'Crate (12×400g)',
+        packsPerCrate: 12,
+        bulkPrice: 600,
+        color: '#B45309',
+        accent: '#FDE047',
+        shape: 'tub',
+        desc: 'Velvety sweetened Bengali-style fermented dessert curd with delicate caramelized notes.'
+      },
+
+      // PANEER, BUTTER & CHEESE
+      {
+        id: 'malai-paneer',
+        name: 'Ultimate Malai Paneer',
+        category: 'paneer-butter',
+        badge: 'SOFT & TENDER • HIGH PROTEIN',
+        fastMoving: false,
+        pack: '200g Pack • 5kg Bulk Slab',
+        unitLabel: '200g Pack',
+        price: 92,
+        bulkUnitLabel: '5kg Bulk Slab',
+        packsPerCrate: 25,
+        bulkPrice: 1950,
+        color: '#0066B3',
+        accent: '#16A34A',
+        shape: 'block',
+        desc: 'Melt-in-mouth fresh malai paneer blocks that stay soft in curries, tikkas, and snacks.'
+      },
+      {
+        id: 'table-butter',
+        name: 'Pasteurised Table Butter',
+        category: 'paneer-butter',
+        badge: 'CREAMY • GOLDEN',
+        fastMoving: false,
+        pack: '100g Carton • Box (20×500g)',
+        unitLabel: '100g Carton',
+        price: 58,
+        bulkUnitLabel: 'Box (20×500g)',
+        packsPerCrate: 20,
+        bulkPrice: 5200,
+        color: '#E89B15',
+        accent: '#0066B3',
+        shape: 'block',
+        desc: 'Smooth, salted table butter made from pure cream—perfect for toast, parathas, and cooking.'
+      },
+      {
+        id: 'white-butter',
+        name: 'Unsalted White Butter',
+        category: 'paneer-butter',
+        badge: 'NO ADDED SALT • PURE',
+        fastMoving: false,
+        pack: '500g Tub • Case (12×500g)',
+        unitLabel: '500g Tub',
+        price: 285,
+        bulkUnitLabel: 'Case (12×500g)',
+        packsPerCrate: 12,
+        bulkPrice: 3180,
+        color: '#0284C7',
+        accent: '#E89B15',
+        shape: 'tub',
+        desc: 'Traditional unsalted makkhan ideal for saag, parathas, and homemade clarified ghee.'
+      },
+      {
+        id: 'cheese-slices',
+        name: 'Processed Cheese Slices',
+        category: 'paneer-butter',
+        badge: 'INDIVIDUALLY WRAPPED',
+        fastMoving: false,
+        pack: '200g Pack • 750g HoReCa Pack',
+        unitLabel: '200g Pack',
+        price: 145,
+        bulkUnitLabel: 'HoReCa Pack (750g)',
+        packsPerCrate: 10,
+        bulkPrice: 465,
+        color: '#F59E0B',
+        accent: '#C82333',
+        shape: 'block',
+        desc: 'Rich, creamy cheese slices that melt evenly in sandwiches, burgers, and wraps.'
+      },
+      {
+        id: 'cheese-cubes',
+        name: 'Cheese Cubes & Block',
+        category: 'paneer-butter',
+        badge: 'CALCIUM RICH • SNACK',
+        fastMoving: false,
+        pack: '200g Pack • Case (24×200g)',
+        unitLabel: '200g Pack',
+        price: 135,
+        bulkUnitLabel: 'Case (24×200g)',
+        packsPerCrate: 24,
+        bulkPrice: 2980,
+        color: '#D97706',
+        accent: '#0066B3',
+        shape: 'block',
+        desc: 'Bite-sized creamy cheese cubes and grating blocks for pasta, salads, and kids’ tiffins.'
+      },
+      {
+        id: 'mozzarella-cheese',
+        name: 'Diced Mozzarella Cheese',
+        category: 'paneer-butter',
+        badge: 'PERFECT STRETCH • HORECA',
+        fastMoving: false,
+        pack: '1kg Cafe Pack • Case (10×1kg)',
+        unitLabel: '1kg Pack',
+        price: 480,
+        bulkUnitLabel: 'Case (10×1kg)',
+        packsPerCrate: 10,
+        bulkPrice: 4450,
+        color: '#C82333',
+        accent: '#F8B526',
+        shape: 'pouch',
+        desc: 'Authentic pizza mozzarella engineered for golden browning and rich cheesy stretch.'
+      },
+
+      // GHEE & DAIRY WHITENER
+      {
+        id: 'pure-cow-ghee',
+        name: 'Pure Cow Ghee',
+        category: 'ghee-dairy',
+        badge: 'DANEDAR • AROMATIC',
+        fastMoving: false,
+        pack: '1L Pack • 15kg Halwai Tin',
+        unitLabel: '1L Pack',
+        price: 645,
+        bulkUnitLabel: '15kg Halwai Tin',
+        packsPerCrate: 15,
+        bulkPrice: 9150,
+        color: '#E89B15',
+        accent: '#C82333',
+        shape: 'jar',
+        desc: 'Golden granular cow ghee with rich traditional aroma—trusted for festive sweets and daily meals.'
+      },
+      {
+        id: 'desi-ghee',
+        name: 'Rich Desi Ghee',
+        category: 'ghee-dairy',
+        badge: 'TRADITIONAL • HALWAI GRADE',
+        fastMoving: false,
+        pack: '1L Pack • 15kg Halwai Tin',
+        unitLabel: '1L Pack',
+        price: 625,
+        bulkUnitLabel: '15kg Halwai Tin',
+        packsPerCrate: 15,
+        bulkPrice: 8850,
+        color: '#B45309',
+        accent: '#0066B3',
+        shape: 'jar',
+        desc: 'Full-bodied desi ghee available in household packs as well as bulk tins for sweet shops & caterers.'
+      },
+      {
+        id: 'dairy-whitener',
+        name: 'Daily Dairy Whitener',
+        category: 'ghee-dairy',
+        badge: 'INSTANT DISSOLVE • TEA',
+        fastMoving: false,
+        pack: '400g Pack • Bag (10×1kg)',
+        unitLabel: '400g Pack',
+        price: 215,
+        bulkUnitLabel: 'Bag (10×1kg)',
+        packsPerCrate: 10,
+        bulkPrice: 4750,
+        color: '#0066B3',
+        accent: '#E89B15',
+        shape: 'pouch',
+        desc: 'Creamy milk powder that dissolves effortlessly in hot water for thick, aromatic tea and coffee.'
+      },
+
+      // FLAVOURED MILK & BEVERAGES
+      {
+        id: 'kesar-elaichi-milk',
+        name: 'Kesar Elaichi Flavoured Milk',
+        category: 'flavoured',
+        badge: 'REAL SAFFRON • CHILLED',
+        fastMoving: false,
+        pack: '180ml Bottle • Case (24 Bottles)',
+        unitLabel: '180ml Bottle',
+        price: 30,
+        bulkUnitLabel: 'Case (24 Bottles)',
+        packsPerCrate: 24,
+        bulkPrice: 648,
+        color: '#D97706',
+        accent: '#0066B3',
+        shape: 'bottle',
+        desc: 'Chilled toned milk infused with aromatic saffron and green cardamom.'
+      },
+      {
+        id: 'chocolate-milk',
+        name: 'Belgian Chocolate Milk',
+        category: 'flavoured',
+        badge: 'RICH COCOA • KIDS FAVOURITE',
+        fastMoving: false,
+        pack: '180ml Bottle • Case (24 Bottles)',
+        unitLabel: '180ml Bottle',
+        price: 30,
+        bulkUnitLabel: 'Case (24 Bottles)',
+        packsPerCrate: 24,
+        bulkPrice: 648,
+        color: '#5C3A21',
+        accent: '#E89B15',
+        shape: 'bottle',
+        desc: 'Velvety chocolate milk crafted with real cocoa and pure Mother Dairy milk.'
+      },
+      {
+        id: 'cold-coffee',
+        name: 'Chilled Café Cold Coffee',
+        category: 'flavoured',
+        badge: 'ARABICA BLEND • READY TO DRINK',
+        fastMoving: false,
+        pack: '180ml Bottle • Case (24 Bottles)',
+        unitLabel: '180ml Bottle',
+        price: 35,
+        bulkUnitLabel: 'Case (24 Bottles)',
+        packsPerCrate: 24,
+        bulkPrice: 756,
+        color: '#3E2723',
+        accent: '#F8B526',
+        shape: 'bottle',
+        desc: 'Smooth, creamy iced coffee beverage ready to serve straight from our agency chillers.'
+      }
+    ];
+
+    // Cart now supports simultaneous Crates (cratesQty) + Loose Packets (looseQty) per product!
+    let cart = [
+      { id: 'toned-milk', cratesQty: 0, looseQty: 2 }
+    ];
+    let currentCategory = 'all';
+    let inlineSearchTerm = '';
+    let drawerSearchTerm = '';
+    let orderMode = 'retail';
+
+    // Load saved Admin rates & stock flags from localStorage so owner updates persist across refreshes
+    function loadSavedRatesFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_RATES);
+        if (!raw) return;
+        const savedMap = JSON.parse(raw);
+        PRODUCTS.forEach(p => {
+          if (savedMap[p.id]) {
+            if (typeof savedMap[p.id].price === 'number' && savedMap[p.id].price > 0) p.price = savedMap[p.id].price;
+            if (typeof savedMap[p.id].bulkPrice === 'number' && savedMap[p.id].bulkPrice > 0) p.bulkPrice = savedMap[p.id].bulkPrice;
+            if (typeof savedMap[p.id].inStock === 'boolean') p.inStock = savedMap[p.id].inStock;
+            if (typeof savedMap[p.id].fastMoving === 'boolean') p.fastMoving = savedMap[p.id].fastMoving;
+          }
+        });
+      } catch (e) {
+        // Ignore storage read issues in restricted browsers
+      }
+    }
+
+    // Generate Product Artwork (Uses real uploaded image for Toned Milk, crisp vector packs for rest)
+    function getProductArtwork(product) {
+      if (product.shape === 'hero-img') {
+        return `
+          <div class="h-44 flex items-center justify-center py-1">
+            <img
+              src="40160355_4-mother-dairy-toned-milk.webp"
+              alt="${product.name}"
+              class="h-40 w-auto object-contain drop-shadow-md group-hover:scale-105 transition duration-300"
+              onerror="this.onerror=null; this.src='https://placehold.co/240x300/0066B3/FFFFFF?text=TONED+MILK';"
+            />
+          </div>
+        `;
+      }
+
+      const shortLabel = product.name.replace('Mother Dairy ', '').split(' ').slice(0, 2).join(' ').toUpperCase();
+
+      if (product.shape === 'tub') {
+        return `
+          <div class="h-44 flex items-center justify-center">
+            <svg viewBox="0 0 180 180" class="w-36 h-36 drop-shadow-md group-hover:scale-105 transition duration-300">
+              <ellipse cx="90" cy="48" rx="62" ry="14" fill="${product.accent}" />
+              <path d="M32 50 L44 142 C46 152 134 152 136 142 L148 50 Z" fill="#FFFFFF" stroke="${product.color}" stroke-width="3" />
+              <path d="M36 74 L144 74 L140 116 L40 116 Z" fill="${product.color}" />
+              <rect x="62" y="56" width="56" height="14" rx="4" fill="${product.color}" />
+              <text x="90" y="66" text-anchor="middle" fill="#FFFFFF" font-family="Oswald, sans-serif" font-size="8" font-weight="700">MOTHER DAIRY</text>
+              <text x="90" y="99" text-anchor="middle" fill="#FFFFFF" font-family="Anton, sans-serif" font-size="14" letter-spacing="0.5">${shortLabel}</text>
+            </svg>
+          </div>
+        `;
+      }
+
+      if (product.shape === 'block') {
+        return `
+          <div class="h-44 flex items-center justify-center">
+            <svg viewBox="0 0 180 180" class="w-36 h-36 drop-shadow-md group-hover:scale-105 transition duration-300">
+              <rect x="24" y="48" width="132" height="86" rx="14" fill="#FFFFFF" stroke="${product.color}" stroke-width="3" />
+              <rect x="24" y="48" width="132" height="30" rx="12" fill="${product.color}" />
+              <rect x="58" y="84" width="64" height="15" rx="4" fill="${product.accent}" />
+              <text x="90" y="94" text-anchor="middle" fill="#FFFFFF" font-family="Oswald, sans-serif" font-size="8.5" font-weight="700">MOTHER DAIRY</text>
+              <text x="90" y="119" text-anchor="middle" fill="#141414" font-family="Anton, sans-serif" font-size="14">${shortLabel}</text>
+            </svg>
+          </div>
+        `;
+      }
+
+      if (product.shape === 'jar') {
+        return `
+          <div class="h-44 flex items-center justify-center">
+            <svg viewBox="0 0 180 180" class="w-36 h-36 drop-shadow-md group-hover:scale-105 transition duration-300">
+              <rect x="58" y="26" width="64" height="18" rx="6" fill="${product.accent}" />
+              <rect x="44" y="44" width="92" height="110" rx="18" fill="#FEF3C7" stroke="${product.color}" stroke-width="3" />
+              <rect x="44" y="72" width="92" height="54" fill="${product.color}" />
+              <text x="90" y="94" text-anchor="middle" fill="#FEF08A" font-family="Oswald, sans-serif" font-size="9" font-weight="700">MOTHER DAIRY</text>
+              <text x="90" y="113" text-anchor="middle" fill="#FFFFFF" font-family="Anton, sans-serif" font-size="15">${shortLabel}</text>
+            </svg>
+          </div>
+        `;
+      }
+
+      if (product.shape === 'bottle') {
+        return `
+          <div class="h-44 flex items-center justify-center">
+            <svg viewBox="0 0 180 180" class="w-36 h-36 drop-shadow-md group-hover:scale-105 transition duration-300">
+              <rect x="74" y="20" width="32" height="14" rx="4" fill="${product.accent}" />
+              <path d="M76 34 L104 34 L116 66 L116 146 C116 153 110 158 102 158 L78 158 C70 158 64 153 64 146 L64 66 Z" fill="#FFFFFF" stroke="${product.color}" stroke-width="3" />
+              <rect x="64" y="80" width="52" height="52" fill="${product.color}" />
+              <text x="90" y="102" text-anchor="middle" fill="#FDE047" font-family="Oswald, sans-serif" font-size="8" font-weight="700">MOTHER DAIRY</text>
+              <text x="90" y="119" text-anchor="middle" fill="#FFFFFF" font-family="Anton, sans-serif" font-size="12">${shortLabel}</text>
+            </svg>
+          </div>
+        `;
+      }
+
+      if (product.shape === 'tetra') {
+        return `
+          <div class="h-44 flex items-center justify-center">
+            <svg viewBox="0 0 180 180" class="w-36 h-36 drop-shadow-md group-hover:scale-105 transition duration-300">
+              <polygon points="52,40 128,40 136,54 44,54" fill="${product.accent}" />
+              <rect x="44" y="54" width="92" height="102" rx="8" fill="#FFFFFF" stroke="${product.color}" stroke-width="3" />
+              <rect x="44" y="82" width="92" height="48" fill="${product.color}" />
+              <text x="90" y="102" text-anchor="middle" fill="#FFFFFF" font-family="Oswald, sans-serif" font-size="8.5" font-weight="700">MOTHER DAIRY</text>
+              <text x="90" y="120" text-anchor="middle" fill="#FDE047" font-family="Anton, sans-serif" font-size="14">${shortLabel}</text>
+            </svg>
+          </div>
+        `;
+      }
+
+      // Default Polypack Pouch SVG
+      return `
+        <div class="h-44 flex items-center justify-center">
+          <svg viewBox="0 0 180 180" class="w-36 h-36 drop-shadow-md group-hover:scale-105 transition duration-300">
+            <path d="M44 26 L136 26 L142 154 L38 154 Z" rx="10" fill="#FFFFFF" stroke="${product.color}" stroke-width="3" />
+            <path d="M44 26 L74 26 C74 52 54 64 42 66 Z" fill="${product.color}" />
+            <rect x="60" y="44" width="60" height="18" rx="4" fill="${product.color}" />
+            <text x="90" y="56" text-anchor="middle" fill="#FFFFFF" font-family="Oswald, sans-serif" font-size="8.5" font-weight="700">MOTHER DAIRY</text>
+            <text x="90" y="96" text-anchor="middle" fill="${product.color}" font-family="Anton, sans-serif" font-size="16" letter-spacing="0.4">${shortLabel}</text>
+            <path d="M40 124 Q90 114 140 124 L142 154 L38 154 Z" fill="${product.color}" />
+            <text x="90" y="142" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans, sans-serif" font-size="7.5" font-weight="700">SHARMA DOODH DAIRY</text>
+          </svg>
+        </div>
+      `;
+    }
+
+    // Render Filterable Product Catalog Grid (Strictly No Prices Displayed)
+    function renderCatalog() {
+      const grid = document.getElementById('catalog-grid');
+      if (!grid) return;
+
+      const filtered = PRODUCTS.filter(p => {
+        const matchesCat = currentCategory === 'all' || p.category === currentCategory;
+        const matchesSearch = !inlineSearchTerm ||
+          p.name.toLowerCase().includes(inlineSearchTerm) ||
+          p.pack.toLowerCase().includes(inlineSearchTerm) ||
+          p.badge.toLowerCase().includes(inlineSearchTerm) ||
+          p.desc.toLowerCase().includes(inlineSearchTerm);
+        return matchesCat && matchesSearch;
+      }).sort((a, b) => (b.fastMoving ? 1 : 0) - (a.fastMoving ? 1 : 0));
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full text-center py-14 px-6 bg-white rounded-2xl border-2 border-dashed border-charcoal/20">
+            <p class="font-display text-2xl uppercase text-charcoal/70">No Matching Products Found</p>
+            <p class="text-xs text-charcoal/60 mt-1">Try clearing your search filter or switching categories.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => {
+        const isOut = p.inStock === false;
+        return `
+          <div class="product-item group bg-white rounded-2xl border-2 border-charcoal/15 hover:border-mdBlue p-5 flex flex-col justify-between shadow-xs ${isOut ? 'opacity-65' : ''}">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-[10px] font-condensed font-bold tracking-wider uppercase px-2.5 py-0.5 rounded bg-cream text-charcoal/80 border border-charcoal/15">
+                  ${p.badge}
+                </span>
+                ${isOut
+                  ? `<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-crimson text-white">Out of Stock</span>`
+                  : `<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-600/25">In Stock</span>`
+                }
+              </div>
+
+              ${getProductArtwork(p)}
+
+              <h3 class="font-display text-xl uppercase text-charcoal leading-tight mt-2 group-hover:text-mdBlue transition">
+                ${p.name}
+              </h3>
+              <p class="text-[11px] font-bold text-charcoal/60 mt-0.5">${p.pack}</p>
+              <p class="text-xs text-charcoal/75 mt-2 line-clamp-2 leading-relaxed">${p.desc}</p>
+            </div>
+
+            <div class="mt-4 pt-3.5 border-t border-charcoal/10 flex items-center justify-between gap-2">
+              <div>
+                <span class="font-condensed font-bold text-sm uppercase tracking-wider text-charcoal block leading-none">${p.unitLabel}</span>
+                <span class="block text-[10px] font-bold text-charcoal/55 uppercase mt-0.5">${p.packsPerCrate} Pkts / Crate</span>
+              </div>
+              <button
+                onclick="addToCart('${p.id}')"
+                ${isOut ? 'disabled' : ''}
+                class="px-3.5 py-2.5 rounded-xl font-condensed font-bold text-xs tracking-wider uppercase transition ${isOut ? 'bg-charcoal/20 text-charcoal/40 cursor-not-allowed' : 'bg-charcoal hover:bg-mdBlue text-white shadow-xs'}"
+              >
+                ${isOut ? 'UNAVAILABLE' : '+ ADD'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Helper to get active rate & unit label based on Retail vs Wholesale Crate Mode
+    function getActiveRateInfo(prod) {
+      if (orderMode === 'bulk') {
+        return {
+          price: prod.bulkPrice,
+          unit: prod.bulkUnitLabel
+        };
+      }
+      return {
+        price: prod.price,
+        unit: prod.unitLabel
+      };
+    }
+
+    // Cart / Inquiry List Operations (Supports Simultaneous Crates + Loose Packets per Item)
+    function addToCart(productId) {
+      const prod = PRODUCTS.find(p => p.id === productId);
+      if (!prod) return;
+      if (prod.inStock === false) {
+        showToast(`${prod.name} is currently Out of Stock`);
+        return;
+      }
+
+      const existing = cart.find(item => item.id === productId);
+      if (existing) {
+        if (orderMode === 'bulk') {
+          existing.cratesQty = sanitizeCrateValue(prod, existing.cratesQty + 1);
+        } else {
+          existing.looseQty = sanitizeLooseValue(existing.looseQty + 1);
+        }
+      } else {
+        cart.push({
+          id: productId,
+          cratesQty: orderMode === 'bulk' ? 1 : 0,
+          looseQty: orderMode === 'bulk' ? 0 : 1
+        });
+      }
+      updateCartUI();
+      const label = orderMode === 'bulk' ? prod.bulkUnitLabel : prod.unitLabel;
+      showToast(`Added +1 ${prod.name} (${label})`);
+    }
+
+    function changeSplitQty(productId, field, delta) {
+      const prod = PRODUCTS.find(p => p.id === productId);
+      if (!prod) return;
+      if (delta > 0 && prod.inStock === false) {
+        showToast(`${prod.name} is currently Out of Stock`);
+        return;
+      }
+
+      const idx = cart.findIndex(item => item.id === productId);
+      if (idx === -1) {
+        if (delta > 0) {
+          cart.push({
+            id: productId,
+            cratesQty: field === 'cratesQty' ? sanitizeCrateValue(prod, delta) : 0,
+            looseQty: field === 'looseQty' ? sanitizeLooseValue(delta) : 0
+          });
+        }
+      } else {
+        const currentVal = cart[idx][field] || 0;
+        cart[idx][field] = field === 'cratesQty'
+          ? sanitizeCrateValue(prod, currentVal + delta)
+          : sanitizeLooseValue(currentVal + delta);
+
+        if (cart[idx].cratesQty <= 0 && cart[idx].looseQty <= 0) {
+          cart.splice(idx, 1);
+        }
+      }
+      updateCartUI();
+    }
+
+    function setSplitExactQty(productId, field, rawValue) {
+      const prod = PRODUCTS.find(p => p.id === productId);
+      if (!prod) return;
+      if (prod.inStock === false) {
+        showToast(`${prod.name} is currently Out of Stock`);
+        updateCartUI();
+        return;
+      }
+
+      const idx = cart.findIndex(item => item.id === productId);
+      const cleanVal = field === 'cratesQty'
+        ? sanitizeCrateValue(prod, rawValue)
+        : sanitizeLooseValue(rawValue);
+
+      if (idx === -1) {
+        if (cleanVal > 0) {
+          cart.push({
+            id: productId,
+            cratesQty: field === 'cratesQty' ? cleanVal : 0,
+            looseQty: field === 'looseQty' ? cleanVal : 0
+          });
+        }
+      } else {
+        cart[idx][field] = cleanVal;
+        if (cart[idx].cratesQty <= 0 && cart[idx].looseQty <= 0) {
+          cart.splice(idx, 1);
+        }
+      }
+      updateCartUI();
+    }
+
+    function clearCartQuantities() {
+      cart = [];
+      updateCartUI();
+      showToast('All inquiry quantities reset to 0');
+    }
+
+    function openOrderDrawer(mode) {
+      if (mode === 'retail' || mode === 'bulk') {
+        setOrderMode(mode);
+      } else {
+        updateCartUI();
+      }
+      const drawer = document.getElementById('order-drawer');
+      if (drawer) {
+        drawer.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      }
+    }
+
+    function closeOrderDrawer() {
+      const drawer = document.getElementById('order-drawer');
+      if (drawer) {
+        drawer.classList.add('hidden');
+        document.body.style.overflow = '';
+      }
+    }
+
+    function setOrderMode(mode) {
+      orderMode = mode === 'bulk' ? 'bulk' : 'retail';
+      const retailBtn = document.getElementById('mode-retail-btn');
+      const bulkBtn = document.getElementById('mode-bulk-btn');
+      const noteEl = document.getElementById('order-mode-note');
+
+      if (retailBtn && bulkBtn) {
+        if (orderMode === 'bulk') {
+          bulkBtn.classList.add('bg-charcoal', 'text-white');
+          bulkBtn.classList.remove('text-charcoal');
+          retailBtn.classList.remove('bg-charcoal', 'text-white');
+          retailBtn.classList.add('text-charcoal');
+        } else {
+          retailBtn.classList.add('bg-charcoal', 'text-white');
+          retailBtn.classList.remove('text-charcoal');
+          bulkBtn.classList.remove('bg-charcoal', 'text-white');
+          bulkBtn.classList.add('text-charcoal');
+        }
+      }
+
+      if (noteEl) {
+        noteEl.textContent = orderMode === 'bulk'
+          ? 'Wholesale / Crate Bulk Mode: "+ ADD" adds full crates/tins, and you can also add loose packets below.'
+          : 'Mix Crates + Loose Packets freely on any item! Top fast-moving daily products are pinned at the top.';
+      }
+
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      // Remove any out-of-stock or zeroed items safely
+      cart = cart.filter(item => {
+        const prod = PRODUCTS.find(p => p.id === item.id);
+        return prod && prod.inStock !== false && (item.cratesQty > 0 || item.looseQty > 0);
+      });
+
+      const activeItemsCount = cart.length;
+      let totalCratesSum = 0;
+      let totalLooseSum = 0;
+
+      cart.forEach(item => {
+        const prod = PRODUCTS.find(p => p.id === item.id);
+        if (!prod) return;
+        const cleanCrates = sanitizeCrateValue(prod, item.cratesQty);
+        const cleanLoose = sanitizeLooseValue(item.looseQty);
+        totalCratesSum = Math.round((totalCratesSum + cleanCrates) * 10) / 10;
+        totalLooseSum += cleanLoose;
+      });
+
+      document.getElementById('cart-count-badge').textContent = activeItemsCount;
+      const subtextEl = document.getElementById('drawer-summary-subtext');
+      if (subtextEl) {
+        subtextEl.textContent = `${totalCratesSum} Crates • ${totalLooseSum} Loose Pkts`;
+      }
+
+      const container = document.getElementById('cart-items-container');
+      const filteredProducts = PRODUCTS.filter(p =>
+        !drawerSearchTerm ||
+        p.name.toLowerCase().includes(drawerSearchTerm) ||
+        p.unitLabel.toLowerCase().includes(drawerSearchTerm) ||
+        p.bulkUnitLabel.toLowerCase().includes(drawerSearchTerm)
+      );
+
+      // Sort: 1) Selected items first, 2) Top Fast-Moving daily essentials next, 3) Remaining catalog
+      const sortedProducts = [...filteredProducts].sort((a, b) => {
+        const entryA = cart.find(c => c.id === a.id);
+        const entryB = cart.find(c => c.id === b.id);
+        const activeA = entryA && (entryA.cratesQty > 0 || entryA.looseQty > 0) ? 1 : 0;
+        const activeB = entryB && (entryB.cratesQty > 0 || entryB.looseQty > 0) ? 1 : 0;
+        if (activeA !== activeB) return activeB - activeA;
+        return (b.fastMoving ? 1 : 0) - (a.fastMoving ? 1 : 0);
+      });
+
+      container.innerHTML = sortedProducts.map(prod => {
+        const isOut = prod.inStock === false;
+        const canHalf = supportsHalfCrate(prod);
+        const cartEntry = cart.find(c => c.id === prod.id);
+        const cratesQty = cartEntry ? sanitizeCrateValue(prod, cartEntry.cratesQty) : 0;
+        const looseQty = cartEntry ? sanitizeLooseValue(cartEntry.looseQty) : 0;
+        const isSelected = !isOut && (cratesQty > 0 || looseQty > 0);
+        const totalPacksEquivalent = Math.round((cratesQty * (prod.packsPerCrate || 12)) + looseQty);
+
+        return `
+          <div class="p-3 rounded-2xl transition space-y-2.5 ${isOut ? 'opacity-55 bg-white/60 border border-charcoal/10' : isSelected ? 'bg-white border-2 border-mdBlue shadow-xs' : 'bg-white/85 border border-charcoal/15'}">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <h4 class="font-display text-base sm:text-lg uppercase text-charcoal leading-tight">${prod.name}</h4>
+                  ${prod.fastMoving ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-400/50 uppercase">★ Top</span>` : ''}
+                  ${isOut ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-crimson text-white uppercase">Out of Stock</span>` : ''}
+                  ${isSelected ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-mdBlue text-white uppercase">Added</span>` : ''}
+                </div>
+                <p class="text-[11px] text-charcoal/70 mt-0.5">
+                  1 Crate = <strong>${prod.packsPerCrate} Pkts</strong> • Loose Unit: <strong>${prod.unitLabel}</strong>
+                </p>
+              </div>
+              ${isSelected ? `
+                <div class="text-right shrink-0">
+                  <span class="font-display text-base text-mdBlue block leading-none">${totalPacksEquivalent} Pkts</span>
+                  <span class="text-[10px] font-bold text-charcoal/60">Total Qty</span>
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Mobile-Friendly Touch Controls -->
+            <div class="grid grid-cols-1 min-[380px]:grid-cols-2 gap-2 pt-2 border-t border-charcoal/10">
+              <!-- Crates / Bulk Input -->
+              <div class="bg-amber-50/80 border border-amber-500/30 rounded-xl p-2">
+                <div class="flex items-center justify-between text-[10px] font-bold uppercase text-amber-950 mb-1.5">
+                  <span>Crates / Bulk</span>
+                  <span>${prod.packsPerCrate} Pkts</span>
+                </div>
+                <div class="flex items-center justify-between gap-1">
+                  <button onclick="changeSplitQty('${prod.id}', 'cratesQty', -1)" ${isOut || cratesQty === 0 ? 'disabled' : ''} aria-label="Decrease Crates" class="w-8 h-8 rounded-lg bg-white border border-charcoal/20 font-bold text-sm flex items-center justify-center active:scale-90 ${isOut || cratesQty === 0 ? 'opacity-35 cursor-not-allowed' : 'hover:bg-charcoal hover:text-white'}">−</button>
+                  <input
+                    type="number"
+                    inputmode="${canHalf ? 'decimal' : 'numeric'}"
+                    min="0"
+                    step="${canHalf ? '0.5' : '1'}"
+                    value="${cratesQty}"
+                    ${isOut ? 'disabled' : ''}
+                    onchange="setSplitExactQty('${prod.id}', 'cratesQty', this.value)"
+                    aria-label="Crates for ${prod.name}"
+                    class="w-11 h-8 text-center font-bold text-sm rounded-lg border border-amber-600/35 bg-white text-amber-950 focus:outline-none focus:border-mdBlue disabled:opacity-40"
+                  />
+                  <button onclick="changeSplitQty('${prod.id}', 'cratesQty', 1)" ${isOut ? 'disabled' : ''} aria-label="Increase Crates" class="w-8 h-8 rounded-lg bg-amber-600 text-white font-bold text-sm flex items-center justify-center active:scale-90 ${isOut ? 'opacity-35 cursor-not-allowed' : 'hover:bg-charcoal'}">+</button>
+                  ${canHalf ? `<button onclick="changeSplitQty('${prod.id}', 'cratesQty', 0.5)" ${isOut ? 'disabled' : ''} title="Add 0.5 Crate (${prod.packsPerCrate / 2} Pkts)" class="px-1.5 h-8 rounded-lg bg-amber-200 text-amber-950 font-condensed font-bold text-[11px] active:scale-90 ${isOut ? 'opacity-35 cursor-not-allowed' : 'hover:bg-amber-500 hover:text-white'}">+.5</button>` : ''}
+                </div>
+              </div>
+
+              <!-- Loose Packets Input -->
+              <div class="bg-blue-50/70 border border-mdBlue/25 rounded-xl p-2">
+                <div class="flex items-center justify-between text-[10px] font-bold uppercase text-mdBlueDark mb-1.5">
+                  <span>Loose Pkts</span>
+                  <span>${prod.unitLabel}</span>
+                </div>
+                <div class="flex items-center justify-between gap-1">
+                  <button onclick="changeSplitQty('${prod.id}', 'looseQty', -1)" ${isOut || looseQty === 0 ? 'disabled' : ''} aria-label="Decrease Loose Packets" class="w-8 h-8 rounded-lg bg-white border border-charcoal/20 font-bold text-sm flex items-center justify-center active:scale-90 ${isOut || looseQty === 0 ? 'opacity-35 cursor-not-allowed' : 'hover:bg-charcoal hover:text-white'}">−</button>
+                  <input
+                    type="number"
+                    inputmode="numeric"
+                    min="0"
+                    step="1"
+                    value="${looseQty}"
+                    ${isOut ? 'disabled' : ''}
+                    onchange="setSplitExactQty('${prod.id}', 'looseQty', this.value)"
+                    aria-label="Loose packets for ${prod.name}"
+                    class="w-14 h-8 text-center font-bold text-sm rounded-lg border border-mdBlue/35 bg-white text-mdBlueDark focus:outline-none focus:border-mdBlue disabled:opacity-40"
+                  />
+                  <button onclick="changeSplitQty('${prod.id}', 'looseQty', 1)" ${isOut ? 'disabled' : ''} aria-label="Increase Loose Packets" class="w-8 h-8 rounded-lg bg-mdBlue text-white font-bold text-sm flex items-center justify-center active:scale-90 ${isOut ? 'opacity-35 cursor-not-allowed' : 'hover:bg-charcoal'}">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+    // Ultra-Clear, Loading-Dock & Customer-Friendly WhatsApp Order Slip (No Prices Shown)
+    function sendOrderToWhatsApp() {
+      const errBox = document.getElementById('drawer-validation-error');
+      const nameInput = document.getElementById('cust-name');
+      const phoneInput = document.getElementById('cust-phone');
+      const addressInput = document.getElementById('cust-address');
+
+      const name = nameInput.value.trim();
+      const rawDigits = phoneInput.value.replace(/\D/g, '');
+      const cleanPhone = rawDigits.length === 12 && rawDigits.startsWith('91')
+        ? rawDigits.slice(2)
+        : rawDigits;
+      const address = addressInput.value.trim() || 'Agency Counter Pickup';
+
+      const activeEntries = cart.filter(item => {
+        const p = PRODUCTS.find(x => x.id === item.id);
+        return p && p.inStock !== false && (item.cratesQty > 0 || item.looseQty > 0);
+      });
+
+      // Guard 1: Prevent empty 0-item orders
+      if (activeEntries.length === 0) {
+        errBox.textContent = 'Please add at least 1 Crate or Loose Packet before sending.';
+        errBox.classList.remove('hidden');
+        showToast('Add at least 1 item first');
+        return;
+      }
+
+      // Guard 2: Require Customer / Firm Name
+      if (name.length < 2) {
+        errBox.textContent = 'Please enter Customer Name or Shop/Firm Name.';
+        errBox.classList.remove('hidden');
+        nameInput.focus();
+        return;
+      }
+
+      // Guard 3: Require valid 10-digit Indian mobile number
+      if (!/^[6-9]\d{9}$/.test(cleanPhone)) {
+        errBox.textContent = 'Please enter a valid 10-digit mobile number (starting with 6–9).';
+        errBox.classList.remove('hidden');
+        phoneInput.focus();
+        return;
+      }
+
+      errBox.classList.add('hidden');
+      phoneInput.value = cleanPhone;
+
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+      const timeStr = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+      const orderRef = `SDD-${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}${String(now.getSeconds()).padStart(2, '0')}`;
+
+      let totalCratesAll = 0;
+      let totalLooseAll = 0;
+      let itemCounter = 0;
+
+      const itemBlocks = activeEntries.map((item) => {
+        const p = PRODUCTS.find(x => x.id === item.id);
+        if (!p) return '';
+
+        const cQty = sanitizeCrateValue(p, item.cratesQty);
+        const lQty = sanitizeLooseValue(item.looseQty);
+
+        totalCratesAll = Math.round((totalCratesAll + cQty) * 10) / 10;
+        totalLooseAll += lQty;
+        itemCounter += 1;
+
+        const breakdownLines = [];
+        if (cQty > 0) {
+          breakdownLines.push(`   • Crates / Bulk: *${cQty} ${p.bulkUnitLabel}*`);
+        }
+        if (lQty > 0) {
+          breakdownLines.push(`   • Loose Packets: *${lQty} × ${p.unitLabel}*`);
+        }
+
+        return [
+          `*${itemCounter}. ${p.name.toUpperCase()}*`,
+          ...breakdownLines
+        ].join('\n');
+      }).filter(Boolean);
+
+      const billLines = [
+        `*SHARMA DOODH DAIRY*`,
+        `_Authorized Mother Dairy Products Agency_`,
+        `━━━━━━━━━━━━━━━━━━━━━━`,
+        `*ORDER SLIP:* #${orderRef}`,
+        `*DATE & TIME:* ${dateStr} | ${timeStr}`,
+        `*CUSTOMER:* ${name}`,
+        `*MOBILE:* ${cleanPhone}`,
+        `*DELIVERY / ROUTE:* ${address}`,
+        `━━━━━━━━━━━━━━━━━━━━━━`,
+        `*REQUIRED ITEMS:*`,
+        itemBlocks.join('\n\n'),
+        `━━━━━━━━━━━━━━━━━━━━━━`,
+        `*LOADING SUMMARY:*`,
+        `• Total Crates / Bulk Units: *${totalCratesAll}*`,
+        `• Total Loose Packets: *${totalLooseAll}*`,
+        `━━━━━━━━━━━━━━━━━━━━━━`,
+        `Please share applicable customer rates & confirm dispatch.`
+      ];
+
+      const whatsappUrl = `https://wa.me/${OWNER_WHATSAPP_NUMBER}?text=${encodeURIComponent(billLines.join('\n'))}`;
+
+      document.getElementById('order-confirmation-box').classList.remove('hidden');
+      showToast('Opening WhatsApp with your order slip...');
+      window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+    }
+
+    // Story Modal
+    function openStoryModal() {
+      const modal = document.getElementById('story-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+    function closeStoryModal() {
+      const modal = document.getElementById('story-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Toast Helper
+    function showToast(msg) {
+      const banner = document.getElementById('toast-banner');
+      document.getElementById('toast-message').textContent = msg;
+      banner.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        banner.classList.add('translate-y-20', 'opacity-0');
+      }, 2400);
+    }
+
+    // Search Modal Logic (Displays Pack Size & Badge — No Prices)
+    function renderSearchResults(query = '') {
+      const q = query.toLowerCase().trim();
+      const matches = PRODUCTS.filter(p =>
+        p.name.toLowerCase().includes(q) ||
+        p.desc.toLowerCase().includes(q) ||
+        p.pack.toLowerCase().includes(q)
+      );
+      const list = document.getElementById('search-results-list');
+      list.innerHTML = matches.map(p => `
+        <div class="py-3 flex items-center justify-between gap-3">
+          <div>
+            <p class="font-display text-lg uppercase text-charcoal">${p.name}</p>
+            <p class="text-xs text-charcoal/65">${p.pack} • ${p.badge}</p>
+          </div>
+          <button onclick="addToCart('${p.id}')" class="bg-charcoal hover:bg-mdBlue text-white font-condensed font-bold text-xs uppercase tracking-wider px-3.5 py-2 rounded-lg">
+            + ADD
+          </button>
+        </div>
+      `).join('') || `<p class="py-6 text-center text-xs text-charcoal/60">No matching dairy products found.</p>`;
+    }
+
+    // =========================================================================
+    // ONE-TIME HERO-TO-CATALOG SCROLL CHOREOGRAPHY + DUAL FIXED PLACEMENT
+    // =========================================================================
+    function initTravelingHeroPouch() {
+      const travelingLayer = document.getElementById('traveling-pouch-layer');
+      const travelingEl = document.getElementById('traveling-pouch');
+      const heroAnchor = document.getElementById('hero-pouch-anchor');
+      const midAnchor = document.getElementById('mid-pouch-anchor');
+      const catalogAnchor = document.getElementById('catalog-pouch-anchor');
+      const heroStaticPouch = document.getElementById('hero-static-pouch');
+      const catalogStaticPouch = document.getElementById('catalog-static-pouch');
+
+      if (!travelingEl || !heroAnchor || !midAnchor || !catalogAnchor) return;
+
+      let currentX = 0, currentY = 0, currentScale = 1, currentRot = 0;
+      let maxScrollProgress = 0; // Ensures animation only advances forward once
+      let animationCompleted = false;
+
+      function lerp(start, end, t) {
+        return start + (end - start) * t;
+      }
+
+      function clamp01(v) {
+        return Math.max(0, Math.min(1, v));
+      }
+
+      function easeInOutCubic(t) {
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      }
+
+      function completeOneTimeJourney() {
+        if (animationCompleted) return;
+        animationCompleted = true;
+
+        // Permanently lock the product in BOTH its Hero spot and its Catalog destination spot
+        if (heroStaticPouch) heroStaticPouch.style.opacity = '1';
+        if (catalogStaticPouch) catalogStaticPouch.style.opacity = '1';
+
+        // Hide the floating transit layer permanently so it never moves up/down again
+        if (travelingLayer) {
+          travelingLayer.style.display = 'none';
+        }
+      }
+
+      function updatePouchPosition() {
+        if (animationCompleted) return;
+
+        const isMobile = window.innerWidth < 1024;
+        const heroRect = heroAnchor.getBoundingClientRect();
+        const midRect = midAnchor.getBoundingClientRect();
+        const catRect = catalogAnchor.getBoundingClientRect();
+        const pouchW = travelingEl.offsetWidth || (isMobile ? 210 : 340);
+        const pouchH = travelingEl.offsetHeight || (isMobile ? 270 : 440);
+
+        const heroCx = heroRect.left + heroRect.width / 2;
+        const heroCy = heroRect.top + heroRect.height / 2;
+
+        const midCx = midRect.left + midRect.width / 2;
+        const midCy = midRect.top + midRect.height / 2;
+
+        const catCx = catRect.left + catRect.width / 2;
+        const catCy = catRect.top + catRect.height / 2;
+
+        // Unified one-way progress from 0 (Hero) -> 1 (Mid Story) -> 2 (Catalog Destination)
+        const triggerLine = window.innerHeight * (isMobile ? 0.58 : 0.52);
+        const stage1Raw = clamp01((triggerLine - heroCy) / Math.max(1, (midCy - heroCy)));
+        const stage2Raw = clamp01((triggerLine - midCy) / Math.max(1, (catCy - midCy)));
+        const rawProgress = stage1Raw + stage2Raw;
+
+        // Strictly monotonic progress: never reverses upward when scrolling back up
+        if (rawProgress > maxScrollProgress) {
+          maxScrollProgress = rawProgress;
+        }
+
+        // Once the pouch reaches its catalog destination (progress >= 1.98), lock permanently
+        if (maxScrollProgress >= 1.98) {
+          completeOneTimeJourney();
+          return;
+        }
+
+        let targetCx, targetCy, targetScale, targetRot;
+
+        if (maxScrollProgress <= 1) {
+          const t1 = easeInOutCubic(maxScrollProgress);
+          targetCx = lerp(heroCx, midCx, t1);
+          targetCy = lerp(heroCy, midCy, t1);
+          targetScale = lerp(1.0, isMobile ? 0.85 : 0.88, t1);
+          targetRot = Math.sin(t1 * Math.PI) * -5;
+        } else {
+          const t2 = easeInOutCubic(maxScrollProgress - 1);
+          targetCx = lerp(midCx, catCx, t2);
+          targetCy = lerp(midCy, catCy, t2);
+          targetScale = lerp(isMobile ? 0.85 : 0.88, isMobile ? 0.78 : 0.64, t2);
+          targetRot = Math.sin(t2 * Math.PI) * 4;
+        }
+
+        const targetX = targetCx - pouchW / 2;
+        const targetY = targetCy - pouchH / 2;
+
+        currentX = lerp(currentX, targetX, 0.22);
+        currentY = lerp(currentY, targetY, 0.22);
+        currentScale = lerp(currentScale, targetScale, 0.22);
+        currentRot = lerp(currentRot, targetRot, 0.22);
+
+        travelingEl.style.transform = `translate3d(${currentX.toFixed(1)}px, ${currentY.toFixed(1)}px, 0) scale(${currentScale.toFixed(3)}) rotate(${currentRot.toFixed(2)}deg)`;
+
+        requestAnimationFrame(updatePouchPosition);
+      }
+
+      // Initialize position immediately on load
+      const initRect = heroAnchor.getBoundingClientRect();
+      currentX = initRect.left + initRect.width / 2 - (travelingEl.offsetWidth || 210) / 2;
+      currentY = initRect.top + initRect.height / 2 - (travelingEl.offsetHeight || 270) / 2;
+      requestAnimationFrame(updatePouchPosition);
+    }
+
+    // Event Listeners & Scroll Choreography
+    document.addEventListener('DOMContentLoaded', () => {
+      loadSavedRatesFromStorage();
+      renderCatalog();
+      updateCartUI();
+      renderSearchResults('');
+      initTravelingHeroPouch();
+
+      // Category Filter Buttons
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.filter-btn').forEach(b => {
+            b.classList.remove('bg-charcoal', 'text-white');
+            b.classList.add('bg-white', 'text-charcoal');
+          });
+          btn.classList.remove('bg-white', 'text-charcoal');
+          btn.classList.add('bg-charcoal', 'text-white');
+          currentCategory = btn.dataset.cat;
+          renderCatalog();
+        });
+      });
+
+      // Inline Catalog Filter Input
+      document.getElementById('inline-catalog-search').addEventListener('input', (e) => {
+        inlineSearchTerm = e.target.value.toLowerCase().trim();
+        renderCatalog();
+      });
+
+      // Inquiry Drawer Product Filter Input
+      document.getElementById('drawer-product-filter').addEventListener('input', (e) => {
+        drawerSearchTerm = e.target.value.toLowerCase().trim();
+        updateCartUI();
+      });
+
+      // Cart Drawer Triggers
+      document.getElementById('open-cart-btn').addEventListener('click', () => openOrderDrawer());
+      document.getElementById('close-cart-btn').addEventListener('click', closeOrderDrawer);
+      document.getElementById('order-drawer-backdrop').addEventListener('click', closeOrderDrawer);
+
+      // Search Modal Triggers
+      const searchModal = document.getElementById('search-modal');
+      document.getElementById('open-search-btn').addEventListener('click', () => {
+        searchModal.classList.remove('hidden');
+        searchModal.classList.add('flex');
+        document.getElementById('catalog-search-input').focus();
+      });
+      document.getElementById('close-search-btn').addEventListener('click', () => {
+        searchModal.classList.add('hidden');
+        searchModal.classList.remove('flex');
+      });
+      document.getElementById('search-backdrop').addEventListener('click', () => {
+        searchModal.classList.add('hidden');
+        searchModal.classList.remove('flex');
+      });
+      document.getElementById('catalog-search-input').addEventListener('input', (e) => {
+        renderSearchResults(e.target.value);
+      });
+
+      // Owner Admin Panel (6-Digit PIN: 123456)
+      initOwnerAdminPanel();
+
+      // Mobile Navigation Drawer
+      const mobileDrawer = document.getElementById('mobile-nav-drawer');
+      document.getElementById('mobile-menu-btn').addEventListener('click', () => mobileDrawer.classList.remove('hidden'));
+      document.getElementById('close-mobile-nav').addEventListener('click', () => mobileDrawer.classList.add('hidden'));
+      document.getElementById('mobile-nav-backdrop').addEventListener('click', () => mobileDrawer.classList.add('hidden'));
+      document.querySelectorAll('.mobile-nav-link').forEach(link => {
+        link.addEventListener('click', () => mobileDrawer.classList.add('hidden'));
+      });
+
+      // IntersectionObserver for Editorial Scroll Reveals & Paint Splatters
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+          }
+        });
+      }, { threshold: 0.14 });
+
+      document.querySelectorAll('.reveal-up, .splatter-pop').forEach(el => observer.observe(el));
+
+      // Scroll Parallax for Giant Display Background Text + Left Progress Rail
+      const parallaxElements = document.querySelectorAll('.parallax-text');
+      const progressBar = document.getElementById('scroll-progress-bar');
+
+      window.addEventListener('scroll', () => {
+        const scrollY = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const progress = docHeight > 0 ? Math.min(100, Math.max(8, (scrollY / docHeight) * 100)) : 12;
+        if (progressBar) {
+          progressBar.style.height = `${progress}%`;
+        }
+
+        parallaxElements.forEach(el => {
+          const speed = parseFloat(el.dataset.speed || '0.1');
+          const rect = el.parentElement.getBoundingClientRect();
+          const offset = rect.top * speed;
+          el.style.transform = `translate3d(${offset}px, 0, 0)`;
+        });
+      }, { passive: true });
+    });
+
+    // =========================================================================
+    // 6-DIGIT PIN OWNER ADMIN PANEL (LIVE RATE & STOCK UPDATES)
+    // =========================================================================
+    const OWNER_ADMIN_PIN = '123456';
+    let isAdminUnlocked = false;
+
+    function initOwnerAdminPanel() {
+      const modalHtml = `
+        <div id="admin-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+          <div onclick="closeAdminModal()" class="absolute inset-0 bg-charcoal/75 backdrop-blur-xs"></div>
+          <div class="relative w-full max-w-2xl bg-cream rounded-2xl border-2 border-charcoal shadow-2xl overflow-hidden z-10 flex flex-col max-h-[88vh]">
+            <div class="p-5 bg-charcoal text-white flex items-center justify-between">
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-widest text-gheeGold">Sharma Doodh Dairy • Owner Control</span>
+                <h3 class="font-display text-2xl uppercase">Daily Rate &amp; Stock Manager</h3>
+              </div>
+              <button onclick="closeAdminModal()" class="p-2 rounded-lg hover:bg-white/10">✕</button>
+            </div>
+
+            <!-- 6-Digit PIN Lock Screen -->
+            <div id="admin-pin-screen" class="p-8 text-center">
+              <p class="font-display text-2xl uppercase text-charcoal">Enter 6-Digit Owner PIN</p>
+              <p class="text-xs text-charcoal/70 mt-1">Default PIN: 123456 (Configurable in script)</p>
+              <div class="mt-5 max-w-xs mx-auto flex gap-2">
+                <input
+                  id="admin-pin-input"
+                  type="password"
+                  maxlength="6"
+                  inputmode="numeric"
+                  placeholder="••••••"
+                  class="w-full text-center tracking-[0.4em] font-display text-2xl px-4 py-3 rounded-xl bg-white border-2 border-charcoal/25 focus:outline-none focus:border-mdBlue"
+                />
+                <button onclick="verifyAdminPin()" class="bg-mdBlue hover:bg-mdBlueDark text-white font-condensed font-bold text-sm tracking-widest uppercase px-5 rounded-xl transition">
+                  UNLOCK
+                </button>
+              </div>
+              <p id="admin-pin-error" class="hidden mt-3 text-xs font-bold text-crimson">Incorrect 6-digit PIN. Try again.</p>
+            </div>
+
+            <!-- Unlocked Live Rate Editor -->
+            <div id="admin-rates-screen" class="hidden flex-1 overflow-y-auto p-5 space-y-3">
+              <div class="flex items-center justify-between pb-2 border-b border-charcoal/15">
+                <span class="text-xs font-bold text-charcoal/75 uppercase">Edit any price (₹) — updates catalog, inquiry list &amp; WhatsApp slip immediately</span>
+                <button onclick="saveAllAdminRates()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-condensed font-bold text-xs tracking-widest uppercase px-4 py-2 rounded-lg shadow">
+                  SAVE &amp; APPLY ALL
+                </button>
+              </div>
+              <div id="admin-products-list" class="space-y-2.5"></div>
+            </div>
+          </div>
+        </div>
+      `;
+      document.body.insertAdjacentHTML('beforeend', modalHtml);
+
+      document.getElementById('open-admin-btn').addEventListener('click', () => {
+        const modal = document.getElementById('admin-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        if (isAdminUnlocked) {
+          renderAdminProducts();
+        } else {
+          document.getElementById('admin-pin-input').value = '';
+          document.getElementById('admin-pin-error').classList.add('hidden');
+          document.getElementById('admin-pin-input').focus();
+        }
+      });
+
+      document.getElementById('admin-pin-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') verifyAdminPin();
+      });
+    }
+
+    function closeAdminModal() {
+      const modal = document.getElementById('admin-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function verifyAdminPin() {
+      const val = document.getElementById('admin-pin-input').value.trim();
+      if (val === OWNER_ADMIN_PIN) {
+        isAdminUnlocked = true;
+        document.getElementById('admin-pin-screen').classList.add('hidden');
+        document.getElementById('admin-rates-screen').classList.remove('hidden');
+        renderAdminProducts();
+      } else {
+        document.getElementById('admin-pin-error').classList.remove('hidden');
+      }
+    }
+
+    function renderAdminProducts() {
+      const list = document.getElementById('admin-products-list');
+      list.innerHTML = PRODUCTS.map(p => `
+        <div class="p-3.5 rounded-xl bg-white border border-charcoal/15 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <p class="font-display text-lg uppercase text-charcoal leading-tight">${p.name}</p>
+            <p class="text-[11px] text-charcoal/65 font-semibold">${p.pack} (${p.packsPerCrate} pkts/crate)</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <label class="flex items-center gap-1 text-xs font-bold text-amber-800 cursor-pointer" title="Pin to Top Fast-Moving Daily List">
+              <input type="checkbox" data-fast-id="${p.id}" ${p.fastMoving ? 'checked' : ''} class="accent-amber-500 w-4 h-4" />
+              <span>★ Top Daily</span>
+            </label>
+            <label class="flex items-center gap-1 text-xs font-bold text-charcoal cursor-pointer mr-1">
+              <input type="checkbox" data-stock-id="${p.id}" ${p.inStock !== false ? 'checked' : ''} class="accent-mdBlue w-4 h-4" />
+              <span>In Stock</span>
+            </label>
+            <div class="flex items-center gap-1 bg-cream px-2.5 py-1.5 rounded-lg border border-charcoal/20" title="Loose Packet Rate">
+              <span class="text-[10px] font-bold uppercase text-charcoal/65 mr-1">Loose (${p.unitLabel}): ₹</span>
+              <input
+                type="number"
+                min="1"
+                step="1"
+                data-price-id="${p.id}"
+                value="${p.price}"
+                class="w-14 bg-transparent font-display text-base text-mdBlue focus:outline-none text-right"
+              />
+            </div>
+            <div class="flex items-center gap-1 bg-amber-50 px-2.5 py-1.5 rounded-lg border border-amber-500/30" title="Crate / Bulk Rate">
+              <span class="text-[10px] font-bold uppercase text-amber-900 mr-1">Crate (${p.packsPerCrate}): ₹</span>
+              <input
+                type="number"
+                min="1"
+                step="1"
+                data-bulk-price-id="${p.id}"
+                value="${p.bulkPrice}"
+                class="w-16 bg-transparent font-display text-base text-amber-800 focus:outline-none text-right"
+              />
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function saveAllAdminRates() {
+      const storagePayload = {};
+
+      document.querySelectorAll('[data-price-id]').forEach(input => {
+        const prod = PRODUCTS.find(p => p.id === input.dataset.priceId);
+        const newPrice = Math.round((parseFloat(input.value) || 0) * 100) / 100;
+        if (prod && Number.isFinite(newPrice) && newPrice > 0) {
+          prod.price = newPrice;
+        }
+      });
+
+      document.querySelectorAll('[data-bulk-price-id]').forEach(input => {
+        const prod = PRODUCTS.find(p => p.id === input.dataset.bulkPriceId);
+        const newBulkPrice = Math.round((parseFloat(input.value) || 0) * 100) / 100;
+        if (prod && Number.isFinite(newBulkPrice) && newBulkPrice > 0) {
+          prod.bulkPrice = newBulkPrice;
+        }
+      });
+
+      document.querySelectorAll('[data-stock-id]').forEach(chk => {
+        const prod = PRODUCTS.find(p => p.id === chk.dataset.stockId);
+        if (prod) {
+          prod.inStock = chk.checked;
+        }
+      });
+
+      document.querySelectorAll('[data-fast-id]').forEach(chk => {
+        const prod = PRODUCTS.find(p => p.id === chk.dataset.fastId);
+        if (prod) {
+          prod.fastMoving = chk.checked;
+        }
+      });
+
+      PRODUCTS.forEach(p => {
+        storagePayload[p.id] = {
+          price: p.price,
+          bulkPrice: p.bulkPrice,
+          inStock: p.inStock !== false,
+          fastMoving: Boolean(p.fastMoving)
+        };
+      });
+
+      try {
+        localStorage.setItem(STORAGE_KEY_RATES, JSON.stringify(storagePayload));
+      } catch (e) {
+        // Ignore storage write issues
+      }
+
+      renderCatalog();
+      updateCartUI();
+      renderSearchResults(document.getElementById('catalog-search-input')?.value || '');
+      showToast('Updated prices, top-selling pins & stock saved!');
+      closeAdminModal();
+    }
+  </script>
 </body>
-
 </html>
-
-
-
-
-
