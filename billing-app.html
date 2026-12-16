@@ -1043,6 +1043,7 @@
     let billTimerInterval = null;
     let billSeconds = 0;
     let db = null;
+    let persistenceInitialized = false;
     let unsubCustomers = null;
     let unsubTransactions = null;
     let activeBillPngDataUrl = '';
@@ -1203,8 +1204,15 @@
           await firebase.auth().signInAnonymously();
         }
 
-        db = firebase.firestore();
-        db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
+        if (!db) {
+          db = firebase.firestore();
+        }
+        if (!persistenceInitialized) {
+          persistenceInitialized = true;
+          try {
+            db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
+          } catch (persistErr) {}
+        }
 
         if (unsubCustomers) unsubCustomers();
         if (unsubTransactions) unsubTransactions();
