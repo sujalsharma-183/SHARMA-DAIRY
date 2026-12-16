@@ -1,0 +1,2743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0B192C" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Sharma Doodh Dairy — Billing & Khata Pro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Firebase Compat SDKs for Free 2-Phone Live Sync (Spark Plan) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <!-- Client-Side Instant UPI QR Code Generator -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: '#0B192C',
+            navyLight: '#152A46',
+            mdBlue: '#0066B3',
+            mdBlueDark: '#004B87',
+            gold: '#F59E0B',
+            surface: '#F4F6F9',
+          },
+          fontFamily: {
+            display: ['Oswald', 'sans-serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+      background-color: #F4F6F9;
+      color: #0F172A;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] { -moz-appearance: textfield; }
+    @media (max-width: 640px) {
+      input, select, textarea { font-size: 16px !important; }
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-[100dvh] flex flex-col">
+
+  <!-- =======================================================================
+       1. TWO-ROLE PIN LOGIN SCREEN (SUNIL SHARMA vs RAHUL SONI)
+  ======================================================================== -->
+  <section id="login-screen" class="min-h-[100dvh] bg-navy text-white flex flex-col justify-between p-5 sm:p-8">
+    <div class="max-w-md w-full mx-auto pt-4">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-mdBlue flex items-center justify-center shadow-lg border border-white/15">
+          <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2.5C12 2.5 5 10.2 5 15.2C5 19.1 8.1 22 12 22C15.9 22 19 19.1 19 15.2C19 10.2 12 2.5 12 2.5Z"/>
+          </svg>
+        </div>
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-widest text-gold block">Authorized Mother Dairy Agency</span>
+          <h1 class="font-display text-2xl sm:text-3xl tracking-wide uppercase leading-none">SHARMA DOODH DAIRY</h1>
+        </div>
+      </div>
+      <p class="mt-3 text-xs text-slate-300 leading-relaxed">
+        Counter Billing, Custom Customer Rates &amp; Customer Khata Book. Select your operator account to continue.
+      </p>
+    </div>
+
+    <div class="max-w-md w-full mx-auto my-auto py-6 space-y-4">
+      <div class="text-xs font-bold uppercase tracking-widest text-slate-400">Select Account</div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <!-- Owner Card -->
+        <button id="select-owner-btn" onclick="selectLoginRole('OWNER')" class="role-card p-4 rounded-2xl border-2 border-gold bg-navyLight text-left transition shadow-lg">
+          <div class="w-10 h-10 rounded-xl bg-gold/20 text-gold font-display text-xl flex items-center justify-center font-bold">SS</div>
+          <div class="mt-3 font-display text-lg uppercase tracking-wide text-white">Sunil Sharma</div>
+          <div class="text-[11px] font-bold text-gold uppercase tracking-wider">Proprietor</div>
+        </button>
+
+        <!-- Partner Card -->
+        <button id="select-partner-btn" onclick="selectLoginRole('PARTNER')" class="role-card p-4 rounded-2xl border-2 border-white/15 bg-navyLight/60 text-left transition">
+          <div class="w-10 h-10 rounded-xl bg-mdBlue/30 text-sky-300 font-display text-xl flex items-center justify-center font-bold">RS</div>
+          <div class="mt-3 font-display text-lg uppercase tracking-wide text-white">Rahul Soni</div>
+          <div class="text-[11px] font-bold text-sky-300 uppercase tracking-wider">Partner</div>
+        </button>
+      </div>
+
+      <!-- 4-Digit PIN Entry -->
+      <div class="bg-navyLight border border-white/15 rounded-2xl p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <span id="login-role-label" class="text-xs font-bold uppercase tracking-wider text-gold">Enter PIN for Sunil Sharma</span>
+          <span id="sync-badge-login" class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">Offline Ready</span>
+        </div>
+
+        <input
+          id="login-pin-input"
+          type="password"
+          inputmode="numeric"
+          maxlength="4"
+          placeholder="••••"
+          class="w-full text-center tracking-[0.6em] font-display text-3xl py-3.5 rounded-xl bg-navy border-2 border-white/20 text-white focus:outline-none focus:border-gold"
+        />
+
+        <p id="login-error-msg" class="hidden text-xs font-bold text-rose-400 text-center">
+          Incorrect 4-Digit PIN. Please try again.
+        </p>
+
+        <button onclick="handleLogin()" class="w-full py-3.5 rounded-xl bg-mdBlue hover:bg-mdBlueDark active:scale-[0.99] font-display text-lg tracking-wider uppercase text-white shadow-lg transition">
+          UNLOCK COUNTER →
+        </button>
+
+        <div class="text-[11px] text-slate-400 text-center">
+          Default PINs — Owner (Sunil): <strong class="text-white">1111</strong> • Partner (Rahul): <strong class="text-white">2222</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="max-w-md w-full mx-auto text-center text-[11px] text-slate-400">
+      Proprietor: Sunil Sharma • Zero-GST Dairy Agency Edition
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       2. MAIN APP SHELL (STRICTLY SCOPED BY ACTIVE ROLE)
+  ======================================================================== -->
+  <div id="app-shell" class="hidden flex-1 flex flex-col max-w-2xl w-full mx-auto bg-surface shadow-xl min-h-[100dvh]">
+
+    <!-- Top App Header -->
+    <header class="sticky top-0 z-30 bg-navy text-white px-4 py-3 flex items-center justify-between shadow-md">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div id="header-avatar" class="w-9 h-9 rounded-xl bg-gold text-navy font-display font-bold text-base flex items-center justify-center shrink-0">
+          SS
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span id="header-operator-name" class="font-display text-base uppercase tracking-wide truncate">Sunil Sharma</span>
+            <span id="header-role-pill" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-gold/20 text-gold">OWNER</span>
+          </div>
+          <div class="flex items-center gap-2 text-[10px] text-slate-300">
+            <span id="live-date-label">16 Dec 2026</span>
+            <span>•</span>
+            <span id="cloud-status-indicator" class="text-emerald-300 font-semibold">● Local + Offline Safe</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <div id="bill-timer-pill" class="hidden sm:flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/10 text-[11px] font-bold text-amber-300">
+          <span>⏱</span>
+          <span id="bill-timer-text">00:00</span>
+        </div>
+        <button onclick="logoutOperator()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-rose-600 text-xs font-bold uppercase tracking-wider transition">
+          Switch / Lock
+        </button>
+      </div>
+    </header>
+
+    <!-- Role-Based Navigation Tabs -->
+    <nav class="bg-white border-b border-slate-200 px-2 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar sticky top-[60px] z-20">
+      <button onclick="switchTab('pos')" data-tab="pos" class="app-tab active shrink-0 flex-1 py-2 px-3 rounded-xl font-display text-sm uppercase tracking-wider bg-navy text-white transition">
+        + New Bill
+      </button>
+      <button onclick="switchTab('deposit')" data-tab="deposit" class="app-tab shrink-0 flex-1 py-2 px-3 rounded-xl font-display text-sm uppercase tracking-wider text-slate-700 hover:bg-slate-100 transition">
+        Credit Deposit
+      </button>
+      <!-- OWNER ONLY TABS (Completely Hidden & Blocked for Partner) -->
+      <button id="tab-btn-khata" onclick="switchTab('khata')" data-tab="khata" class="owner-only hidden app-tab shrink-0 flex-1 py-2 px-3 rounded-xl font-display text-sm uppercase tracking-wider text-slate-700 hover:bg-slate-100 transition">
+        Khata Book
+      </button>
+      <button id="tab-btn-hisab" onclick="switchTab('hisab')" data-tab="hisab" class="owner-only hidden app-tab shrink-0 flex-1 py-2 px-3 rounded-xl font-display text-sm uppercase tracking-wider text-slate-700 hover:bg-slate-100 transition">
+        Dashboard
+      </button>
+      <button id="tab-btn-settings" onclick="switchTab('settings')" data-tab="settings" class="owner-only hidden app-tab shrink-0 py-2 px-3 rounded-xl font-display text-sm uppercase tracking-wider text-slate-700 hover:bg-slate-100 transition">
+        ⚙
+      </button>
+    </nav>
+
+    <!-- =====================================================================
+         TAB 1: FAST COUNTER BILLING POS (VISIBLE TO BOTH OWNER & PARTNER)
+    ====================================================================== -->
+    <main id="view-pos" class="app-view flex-1 flex flex-col justify-between p-3.5 sm:p-4 space-y-3">
+      <div class="space-y-3">
+        <!-- Customer Rate Profile Selector -->
+        <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-xs">
+          <div class="flex items-center justify-between gap-2">
+            <label class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+              Customer / Custom Rate Card
+            </label>
+            <button onclick="resetPosBill()" class="text-[11px] font-bold text-rose-600 hover:underline uppercase">
+              Clear Bill
+            </button>
+          </div>
+          <div class="mt-1.5 flex gap-2">
+            <select id="pos-customer-select" onchange="handlePosCustomerChange()" class="flex-1 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm font-bold text-slate-800 focus:outline-none focus:border-mdBlue">
+              <option value="WALKIN">Walk-in Customer (Standard Agency Rates)</option>
+            </select>
+          </div>
+          <div id="pos-customer-due-banner" class="hidden mt-2 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-300 flex items-center justify-between text-xs">
+            <span id="pos-customer-due-label" class="font-bold text-amber-900">Previous Balance:</span>
+            <span id="pos-customer-prev-due" class="font-display text-base text-rose-700">₹0</span>
+          </div>
+        </div>
+
+        <!-- Fast Tap-to-Add Variant Grid -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600">
+              Full Mother Dairy Catalog (Tap to Add)
+            </span>
+            <span class="text-[11px] font-bold text-mdBlue">Crate + Loose Ready</span>
+          </div>
+
+          <!-- Category Filter Pills + Quick Search -->
+          <div class="space-y-2 mb-2.5">
+            <div id="pos-category-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+              <button onclick="setPosCategory('all')" data-pos-cat="all" class="pos-cat-btn shrink-0 px-3 py-1.5 rounded-full bg-navy text-white text-[11px] font-bold uppercase tracking-wider">
+                All (24)
+              </button>
+              <button onclick="setPosCategory('milk')" data-pos-cat="milk" class="pos-cat-btn shrink-0 px-3 py-1.5 rounded-full bg-white border border-slate-300 text-slate-700 text-[11px] font-bold uppercase tracking-wider">
+                Milk
+              </button>
+              <button onclick="setPosCategory('curd-lassi')" data-pos-cat="curd-lassi" class="pos-cat-btn shrink-0 px-3 py-1.5 rounded-full bg-white border border-slate-300 text-slate-700 text-[11px] font-bold uppercase tracking-wider">
+                Dahi &amp; Lassi
+              </button>
+              <button onclick="setPosCategory('paneer-butter')" data-pos-cat="paneer-butter" class="pos-cat-btn shrink-0 px-3 py-1.5 rounded-full bg-white border border-slate-300 text-slate-700 text-[11px] font-bold uppercase tracking-wider">
+                Paneer &amp; Butter
+              </button>
+              <button onclick="setPosCategory('ghee-dairy')" data-pos-cat="ghee-dairy" class="pos-cat-btn shrink-0 px-3 py-1.5 rounded-full bg-white border border-slate-300 text-slate-700 text-[11px] font-bold uppercase tracking-wider">
+                Ghee &amp; Whitener
+              </button>
+              <button onclick="setPosCategory('flavoured')" data-pos-cat="flavoured" class="pos-cat-btn shrink-0 px-3 py-1.5 rounded-full bg-white border border-slate-300 text-slate-700 text-[11px] font-bold uppercase tracking-wider">
+                Beverages
+              </button>
+            </div>
+            <input
+              id="pos-product-search"
+              type="text"
+              oninput="renderPosTiles()"
+              placeholder="Search product (e.g. Toned, Super Tea, Paneer, Ghee, Dahi)..."
+              class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold focus:outline-none focus:border-mdBlue"
+            />
+          </div>
+
+          <div id="pos-product-tiles" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-60 overflow-y-auto pr-0.5">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+
+        <!-- Active Bill Line Items -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="px-3.5 py-2.5 bg-slate-900 text-white flex items-center justify-between">
+            <span class="font-display text-sm uppercase tracking-wider">Current Bill Items</span>
+            <span id="pos-item-count" class="text-xs font-bold text-amber-300">0 Items</span>
+          </div>
+          <div id="pos-bill-lines" class="divide-y divide-slate-100 max-h-64 overflow-y-auto">
+            <div class="p-6 text-center text-xs text-slate-400">
+              Tap any dairy product above to start a fast bill.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sticky Checkout Bar -->
+      <div class="sticky bottom-0 bg-white border-t-2 border-slate-200 -mx-3.5 sm:-mx-4 px-4 py-3 shadow-[0_-6px_20px_rgba(0,0,0,0.06)]">
+        <div class="flex items-center justify-between mb-2.5">
+          <div>
+            <span class="text-[11px] font-bold uppercase text-slate-500 block">Bill Total (No GST)</span>
+            <span id="pos-rate-tier-note" class="text-[11px] font-semibold text-mdBlue">Walk-in Standard Rates</span>
+          </div>
+          <div id="pos-grand-total" class="font-display text-3xl text-slate-900">₹0</div>
+        </div>
+        <button onclick="openCheckoutModal()" class="w-full py-3.5 rounded-xl bg-mdBlue hover:bg-mdBlueDark active:scale-[0.99] text-white font-display text-lg tracking-wider uppercase shadow-md transition">
+          COLLECT PAYMENT / SAVE BILL →
+        </button>
+      </div>
+    </main>
+
+    <!-- =====================================================================
+         TAB 2: CREDIT DEPOSIT COLLECTION (BOTH PARTNER & OWNER — SCOPED)
+    ====================================================================== -->
+    <main id="view-deposit" class="app-view hidden flex-1 p-4 space-y-4">
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-widest text-mdBlue">Customer Account Recovery</span>
+          <h2 class="font-display text-2xl uppercase text-slate-900">Record Credit Deposit</h2>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Search by <strong>Mobile Number</strong> or <strong>Customer Name</strong> to check current due or advance balance and record payment.
+          </p>
+        </div>
+
+        <input
+          id="deposit-search-input"
+          type="text"
+          oninput="renderDepositLookup()"
+          placeholder="Search by Mobile Number or Customer Name..."
+          class="w-full px-3.5 py-3 rounded-xl bg-slate-50 border border-slate-300 font-bold text-sm focus:outline-none focus:border-mdBlue"
+        />
+
+        <div id="deposit-customer-list" class="space-y-2 max-h-60 overflow-y-auto">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Selected Customer Previous Balance + Deposit Form -->
+      <div id="deposit-action-card" class="hidden bg-white rounded-2xl p-4 border-2 border-mdBlue shadow-md space-y-4">
+        <div class="flex items-start justify-between border-b border-slate-100 pb-3">
+          <div>
+            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-sky-100 text-mdBlue" id="dep-cust-mobile">9876543210</span>
+            <h3 class="font-display text-2xl uppercase text-slate-900 mt-1" id="dep-cust-name">RIJBAN BHAI</h3>
+            <p class="text-xs text-slate-500" id="dep-cust-location">Pathariya</p>
+          </div>
+          <div class="text-right">
+            <span id="dep-prev-label" class="text-[10px] font-bold uppercase text-slate-500 block">Previous Due</span>
+            <span class="font-display text-3xl text-rose-600" id="dep-prev-due">₹0</span>
+          </div>
+        </div>
+
+        <!-- Recent Credit Purchased Products History -->
+        <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+          <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600 mb-1.5">
+            Recent Credit Purchases
+          </div>
+          <div id="dep-recent-items" class="space-y-1 text-xs text-slate-700 max-h-32 overflow-y-auto">
+            <!-- Itemized udhar history -->
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-[11px] font-bold uppercase text-slate-600 block mb-1">Deposit Amount (₹)</label>
+            <input id="dep-amount-input" type="number" inputmode="numeric" min="1" placeholder="e.g. 3000" oninput="updateDepositPreview()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-display text-xl text-emerald-700 focus:outline-none focus:border-mdBlue" />
+          </div>
+          <div>
+            <label class="text-[11px] font-bold uppercase text-slate-600 block mb-1">Payment Mode</label>
+            <select id="dep-mode-select" class="w-full px-3 py-3 rounded-xl border border-slate-300 font-bold text-sm bg-white">
+              <option value="CASH">Cash Received</option>
+              <option value="UPI">Online / UPI Received</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="dep-preview-box" class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between text-xs">
+          <span id="dep-new-balance-label" class="font-bold text-emerald-900">Balance After Deposit:</span>
+          <span id="dep-new-balance" class="font-display text-xl text-emerald-800">₹0</span>
+        </div>
+
+        <button onclick="submitUdharDeposit()" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-display text-lg tracking-wider uppercase shadow transition">
+          CONFIRM &amp; RECORD DEPOSIT ✓
+        </button>
+      </div>
+    </main>
+
+    <!-- =====================================================================
+         TAB 3: OWNER ONLY — DEDICATED CUSTOMER KHATA FOLDERS (60-DAY PASSBOOK)
+    ====================================================================== -->
+    <main id="view-khata" class="owner-only app-view hidden flex-1 p-4 space-y-4">
+      <!-- Directory List View (All Customer Folders) -->
+      <div id="khata-directory-view" class="space-y-3">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase tracking-widest text-mdBlue">60-Day Digital Ledger</span>
+              <h2 class="font-display text-2xl uppercase text-slate-900">Customer Khata Book</h2>
+            </div>
+            <button onclick="openCustomerModal()" class="px-3.5 py-2.5 rounded-xl bg-mdBlue hover:bg-mdBlueDark text-white font-display text-xs uppercase tracking-wider shadow">
+              + New Account
+            </button>
+          </div>
+
+          <input
+            id="khata-folder-search"
+            type="text"
+            oninput="renderOwnerCustomers()"
+            placeholder="Search customer folder (e.g. Rijban Bhai, Bablesh)..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 font-bold text-sm focus:outline-none focus:border-mdBlue"
+          />
+
+          <!-- Summary Strip -->
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <div class="p-3 rounded-xl bg-rose-50 border border-rose-200">
+              <span class="text-[10px] font-extrabold uppercase text-rose-700 block">Total Market Due</span>
+              <span id="khata-total-receivable" class="font-display text-xl text-rose-700">₹0</span>
+            </div>
+            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+              <span class="text-[10px] font-extrabold uppercase text-emerald-700 block">Total Customer Advance</span>
+              <span id="khata-total-advance" class="font-display text-xl text-emerald-700">₹0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Customer Folders Grid -->
+        <div id="owner-customers-list" class="space-y-2.5">
+          <!-- Individual Customer Folders rendered dynamically -->
+        </div>
+      </div>
+
+      <!-- Single Customer Folder Detail View (Passbook + 60-Day History) -->
+      <div id="khata-folder-detail-view" class="hidden space-y-3">
+        <div class="bg-navy text-white rounded-3xl p-4 sm:p-5 shadow-lg space-y-4">
+          <div class="flex items-center justify-between">
+            <button onclick="closeCustomerFolder()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold uppercase tracking-wider">
+              ← All Folders
+            </button>
+            <span class="text-[10px] font-bold uppercase tracking-widest text-gold bg-gold/15 px-2.5 py-1 rounded-full">
+              60-Day Ledger Active
+            </span>
+          </div>
+
+          <div class="flex items-start justify-between gap-2 border-b border-white/10 pb-3.5">
+            <div>
+              <h2 id="folder-cust-name" class="font-display text-2xl sm:text-3xl uppercase tracking-wide">RIJBAN BHAI</h2>
+              <p id="folder-cust-meta" class="text-xs text-slate-300 mt-0.5">9826000001 • PATHARIYA</p>
+            </div>
+            <div class="text-right">
+              <span id="folder-balance-label" class="text-[10px] font-bold uppercase tracking-wider text-slate-300 block">Current Due</span>
+              <div id="folder-balance-amount" class="font-display text-3xl text-rose-400">₹0</div>
+            </div>
+          </div>
+
+          <!-- 60-Day Folder Summary Metrics -->
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-white/5 rounded-xl p-2.5 border border-white/10">
+              <span class="text-[9px] font-bold uppercase text-slate-400 block">Billed (60d)</span>
+              <span id="folder-stat-billed" class="font-display text-lg text-white">₹0</span>
+            </div>
+            <div class="bg-white/5 rounded-xl p-2.5 border border-white/10">
+              <span class="text-[9px] font-bold uppercase text-slate-400 block">Deposited (60d)</span>
+              <span id="folder-stat-paid" class="font-display text-lg text-emerald-400">₹0</span>
+            </div>
+            <div class="bg-white/5 rounded-xl p-2.5 border border-white/10">
+              <span class="text-[9px] font-bold uppercase text-slate-400 block">Entries</span>
+              <span id="folder-stat-entries" class="font-display text-lg text-amber-300">0</span>
+            </div>
+          </div>
+
+          <!-- Folder Quick Actions -->
+          <div class="grid grid-cols-3 gap-2 pt-1">
+            <button id="folder-edit-rates-btn" class="py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-display text-xs uppercase tracking-wider">
+              Edit Rates
+            </button>
+            <button id="folder-record-deposit-btn" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-display text-xs uppercase tracking-wider">
+              + Deposit
+            </button>
+            <button id="folder-share-bill-btn" class="py-2.5 rounded-xl bg-mdBlue hover:bg-mdBlueDark text-white font-display text-xs uppercase tracking-wider">
+              Bill Image
+            </button>
+          </div>
+        </div>
+
+        <!-- Chronological Passbook Entries (Purchases + Deposits + Running Balance) -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+          <div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between">
+            <span class="font-display text-sm uppercase tracking-wider">Account Passbook (Last 60 Days)</span>
+            <span class="text-[10px] text-slate-300">Auto-archived after 60 days</span>
+          </div>
+          <div id="folder-passbook-list" class="divide-y divide-slate-100 max-h-[28rem] overflow-y-auto">
+            <!-- Passbook rows -->
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- =====================================================================
+         TAB 4: OWNER ONLY — EXECUTIVE DASHBOARD & REPORTS
+    ====================================================================== -->
+    <main id="view-hisab" class="owner-only app-view hidden flex-1 p-4 space-y-4">
+      <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-xs space-y-3">
+        <div class="grid grid-cols-2 p-1 rounded-xl bg-slate-100 font-display text-sm uppercase tracking-wide">
+          <button id="report-mode-today" onclick="setReportMode('TODAY')" class="py-2 rounded-lg bg-navy text-white transition">
+            Today's Summary
+          </button>
+          <button id="report-mode-custom" onclick="setReportMode('CUSTOM')" class="py-2 rounded-lg text-slate-700 transition">
+            Date Range Report
+          </button>
+        </div>
+
+        <div id="custom-date-filter-box" class="hidden grid grid-cols-2 gap-2 pt-1">
+          <div>
+            <label class="text-[10px] font-bold uppercase text-slate-500">From Date</label>
+            <input id="report-from-date" type="date" onchange="renderOwnerHisab()" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
+          </div>
+          <div>
+            <label class="text-[10px] font-bold uppercase text-slate-500">To Date</label>
+            <input id="report-to-date" type="date" onchange="renderOwnerHisab()" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Executive Financial Overview -->
+      <div class="bg-gradient-to-br from-navy via-navyLight to-slate-900 text-white rounded-3xl p-5 shadow-lg border border-white/10">
+        <div class="flex items-center justify-between">
+          <span id="hisab-period-badge" class="text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-gold/15 text-gold border border-gold/30">
+            TODAY • 16 DEC 2026
+          </span>
+          <span class="text-[11px] font-semibold text-slate-300" id="hisab-tx-count">0 Entries</span>
+        </div>
+
+        <div class="mt-4 flex items-end justify-between border-b border-white/10 pb-4">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-300 block">Gross Sales Revenue</span>
+            <div id="stat-total-sale" class="font-display text-4xl sm:text-5xl text-white tracking-tight mt-0.5">₹0</div>
+          </div>
+          <div class="text-right">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-300 block">Net Cash + UPI</span>
+            <div id="stat-net-collected" class="font-display text-2xl text-emerald-400">₹0</div>
+          </div>
+        </div>
+
+        <div class="mt-3.5 grid grid-cols-2 gap-3 text-xs">
+          <div class="bg-white/5 rounded-xl p-2.5 border border-white/10">
+            <span class="text-[10px] font-bold uppercase text-slate-400 block">Cash Collected</span>
+            <span id="stat-total-cash" class="font-display text-xl text-white mt-0.5 block">₹0</span>
+          </div>
+          <div class="bg-white/5 rounded-xl p-2.5 border border-white/10">
+            <span class="text-[10px] font-bold uppercase text-slate-400 block">Online / UPI Collected</span>
+            <span id="stat-total-upi" class="font-display text-xl text-sky-300 mt-0.5 block">₹0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Credit & Recovery Breakdown -->
+      <div class="grid grid-cols-2 gap-3">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-rose-600">Credit Issued</span>
+            <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+          </div>
+          <div id="stat-total-udhar" class="font-display text-2xl text-slate-900 mt-1.5">₹0</div>
+          <span class="text-[11px] text-slate-500">Billed on Account</span>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700">Credit Recovered</span>
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          </div>
+          <div id="stat-total-deposits" class="font-display text-2xl text-slate-900 mt-1.5">₹0</div>
+          <span class="text-[11px] text-slate-500">Dues &amp; Advances Deposited</span>
+        </div>
+      </div>
+
+      <!-- Invoice & Ledger Activity Feed -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+        <div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between">
+          <span class="font-display text-sm uppercase tracking-wider">Invoices &amp; Transactions</span>
+          <span class="text-[11px] text-slate-300">Tap Invoice to View / Share</span>
+        </div>
+        <div id="hisab-transactions-list" class="divide-y divide-slate-100 max-h-[26rem] overflow-y-auto">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </main>
+
+    <!-- =====================================================================
+         TAB 5: OWNER ONLY — SETTINGS, PINS & UPI PAYMENT CONFIGURATION
+    ====================================================================== -->
+    <main id="view-settings" class="owner-only app-view hidden flex-1 p-4 space-y-4">
+      <!-- Settings Sub-Navigation Tabs -->
+      <div class="bg-white rounded-2xl p-1.5 border border-slate-200 grid grid-cols-2 gap-1.5 font-display text-sm uppercase tracking-wide">
+        <button id="settings-subtab-general" onclick="switchSettingsSubtab('GENERAL')" class="py-2.5 rounded-xl bg-navy text-white transition">
+          UPI, PINs &amp; Cloud
+        </button>
+        <button id="settings-subtab-rates" onclick="switchSettingsSubtab('RATES')" class="py-2.5 rounded-xl text-slate-700 hover:bg-slate-100 transition">
+          Standard Rate List
+        </button>
+      </div>
+
+      <!-- SUB-SECTION A: UPI, PINS & CLOUD SYNC -->
+      <div id="settings-panel-GENERAL" class="space-y-4">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-3">
+          <h2 class="font-display text-xl uppercase text-slate-900">UPI Payment &amp; QR Setup</h2>
+          <p class="text-xs text-slate-500">
+            Configure your official agency UPI ID so every UPI and Split checkout displays a live scannable QR code with the exact bill amount.
+          </p>
+          <div>
+            <label class="text-[10px] font-bold uppercase text-slate-500">Official UPI ID (VPA)</label>
+            <input id="setting-upi-id" type="text" placeholder="sharmadoodhdairy@okaxis" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-300 font-bold text-sm" />
+          </div>
+          <div>
+            <label class="text-[10px] font-bold uppercase text-slate-500">Merchant / Payee Display Name</label>
+            <input id="setting-upi-name" type="text" placeholder="Sharma Doodh Dairy" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-300 font-bold text-sm" />
+          </div>
+          <div class="grid grid-cols-2 gap-3 pt-1">
+            <div>
+              <label class="text-[10px] font-bold uppercase text-slate-500">Sunil Sharma PIN</label>
+              <input id="setting-owner-pin" type="text" maxlength="4" inputmode="numeric" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 font-bold" />
+            </div>
+            <div>
+              <label class="text-[10px] font-bold uppercase text-slate-500">Rahul Soni PIN</label>
+              <input id="setting-partner-pin" type="text" maxlength="4" inputmode="numeric" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 font-bold" />
+            </div>
+          </div>
+          <button onclick="saveSecuritySettings()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-display text-sm uppercase tracking-wider shadow">
+            SAVE UPI &amp; SECURITY SETTINGS ✓
+          </button>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-3">
+          <h2 class="font-display text-xl uppercase text-slate-900">Multi-Device Cloud Sync</h2>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Paste your <strong>Firebase Web Config JSON</strong> below on both devices to synchronize invoices and customer balances in real time.
+          </p>
+          <textarea id="firebase-config-input" rows="4" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}' class="w-full p-3 rounded-xl bg-slate-50 border border-slate-300 font-mono text-xs focus:outline-none focus:border-mdBlue"></textarea>
+          <button onclick="saveFirebaseConfig()" class="w-full py-3 rounded-xl bg-navy text-white font-display text-sm uppercase tracking-wider">
+            CONNECT CLOUD SYNC
+          </button>
+        </div>
+      </div>
+
+      <!-- SUB-SECTION B: STANDARD CRATE & LOOSE PACKET RATE MANAGER -->
+      <div id="settings-panel-RATES" class="hidden space-y-3">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase tracking-widest text-mdBlue">Owner Rate Control</span>
+              <h2 class="font-display text-xl uppercase text-slate-900">Standard Product Rates</h2>
+            </div>
+            <button onclick="saveStandardProductRates()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-display text-xs uppercase tracking-wider shadow">
+              Save All Rates ✓
+            </button>
+          </div>
+          <p class="text-xs text-slate-500">
+            Update default <strong>Crate / Bulk Rate (₹)</strong> and <strong>Loose Packet Rate (₹)</strong> across all 24 Mother Dairy catalog products.
+          </p>
+          <input
+            id="settings-rate-search"
+            type="text"
+            oninput="renderSettingsRateEditor()"
+            placeholder="Filter products to edit rate..."
+            class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs font-bold focus:outline-none focus:border-mdBlue"
+          />
+          <div id="settings-rates-list" class="space-y-2.5 max-h-[28rem] overflow-y-auto pr-0.5">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- =======================================================================
+       MODAL 1: CHECKOUT & PAYMENT COLLECTION (CASH, UPI QR, SPLIT, CREDIT)
+  ======================================================================== -->
+  <div id="checkout-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center">
+    <div onclick="closeCheckoutModal()" class="absolute inset-0 bg-slate-950/75 backdrop-blur-xs"></div>
+    <div class="relative w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl z-10 space-y-4 max-h-[92dvh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-widest text-mdBlue">Complete Invoice</span>
+          <h3 class="font-display text-2xl uppercase text-slate-900">Payable: <span id="checkout-modal-total" class="text-mdBlue">₹0</span></h3>
+        </div>
+        <button onclick="closeCheckoutModal()" class="w-9 h-9 rounded-xl bg-slate-100 font-bold">✕</button>
+      </div>
+
+      <!-- 4 Payment Mode Tabs -->
+      <div class="grid grid-cols-4 gap-1.5 p-1 rounded-xl bg-slate-100 font-display text-xs uppercase">
+        <button onclick="setPayMode('CASH')" data-pay="CASH" class="pay-mode-btn py-2.5 rounded-lg bg-navy text-white">Cash</button>
+        <button onclick="setPayMode('UPI')" data-pay="UPI" class="pay-mode-btn py-2.5 rounded-lg text-slate-700">UPI QR</button>
+        <button onclick="setPayMode('SPLIT')" data-pay="SPLIT" class="pay-mode-btn py-2.5 rounded-lg text-slate-700">Split</button>
+        <button onclick="setPayMode('UDHAR')" data-pay="UDHAR" class="pay-mode-btn py-2.5 rounded-lg text-rose-700">Udhar</button>
+      </div>
+
+      <!-- CASH MODE -->
+      <div id="pay-panel-CASH" class="space-y-3">
+        <div class="text-xs font-bold text-slate-600">Cash Note Received:</div>
+        <div class="grid grid-cols-5 gap-1.5">
+          <button onclick="setCashNote(100)" class="py-2 rounded-xl border border-slate-300 font-bold text-xs hover:bg-slate-100">₹100</button>
+          <button onclick="setCashNote(200)" class="py-2 rounded-xl border border-slate-300 font-bold text-xs hover:bg-slate-100">₹200</button>
+          <button onclick="setCashNote(500)" class="py-2 rounded-xl border border-slate-300 font-bold text-xs hover:bg-slate-100">₹500</button>
+          <button onclick="setCashNote(1000)" class="py-2 rounded-xl border border-slate-300 font-bold text-xs hover:bg-slate-100">₹1000</button>
+          <button onclick="setCashNote(2000)" class="py-2 rounded-xl border border-slate-300 font-bold text-xs hover:bg-slate-100">₹2000</button>
+        </div>
+        <div class="grid grid-cols-2 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <div>
+            <span class="text-[10px] font-bold uppercase text-slate-500">Cash Tendered (₹)</span>
+            <input id="cash-given-input" type="number" inputmode="numeric" oninput="calcCashChange()" placeholder="Exact" class="w-full mt-0.5 px-2.5 py-1.5 rounded-lg border border-slate-300 font-display text-lg bg-white" />
+          </div>
+          <div class="text-right">
+            <span class="text-[10px] font-bold uppercase text-slate-500">Return Change</span>
+            <div id="cash-change-output" class="font-display text-2xl text-emerald-600 mt-0.5">₹0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- UPI MODE -->
+      <div id="pay-panel-UPI" class="hidden text-center space-y-2.5 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+        <div class="text-xs font-bold text-slate-800">Scan with PhonePe, Google Pay, or Paytm</div>
+        <div id="upi-qr-container" class="mx-auto w-44 h-44 bg-white p-2.5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-center"></div>
+        <div class="space-y-0.5">
+          <div id="upi-payee-display" class="text-xs font-extrabold uppercase text-slate-900">Sharma Doodh Dairy</div>
+          <div id="upi-id-display" class="text-xs font-bold text-mdBlue">sharmadairy@upi • ₹0</div>
+        </div>
+      </div>
+
+      <!-- SPLIT MODE -->
+      <div id="pay-panel-SPLIT" class="hidden space-y-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-[10px] font-bold uppercase text-slate-500">Cash Amount (₹)</label>
+            <input id="split-cash-input" type="number" inputmode="numeric" oninput="calcSplitUpi()" placeholder="0" class="w-full mt-1 px-3 py-2 rounded-lg border border-slate-300 font-display text-lg bg-white" />
+          </div>
+          <div>
+            <label class="text-[10px] font-bold uppercase text-slate-500">UPI Amount (₹)</label>
+            <input id="split-upi-input" type="number" readonly class="w-full mt-1 px-3 py-2 rounded-lg border border-slate-200 font-display text-lg bg-slate-100 text-mdBlue" />
+          </div>
+        </div>
+        <div class="flex items-center gap-3 pt-1 border-t border-slate-200">
+          <div id="split-upi-qr-container" class="w-24 h-24 bg-white p-1.5 rounded-xl border border-slate-200 shrink-0 flex items-center justify-center"></div>
+          <div class="text-xs text-slate-600">
+            <div class="font-bold text-slate-900">Scan QR for UPI Balance</div>
+            <div id="split-upi-label" class="font-bold text-mdBlue mt-0.5">₹0 via UPI</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- UDHAR MODE -->
+      <div id="pay-panel-UDHAR" class="hidden space-y-2.5 bg-rose-50/70 p-3.5 rounded-2xl border border-rose-200">
+        <div class="text-[11px] font-extrabold uppercase tracking-wider text-rose-800">
+          Customer Details (Required for Credit / Udhar)
+        </div>
+        <input id="udhar-mobile-input" type="tel" inputmode="numeric" maxlength="10" oninput="autofillUdharCustomerByMobile()" placeholder="10-Digit Mobile Number *" class="w-full px-3 py-2.5 rounded-xl border border-rose-300 bg-white font-bold text-sm" />
+        <input id="udhar-name-input" type="text" placeholder="Customer / Firm Name *" class="w-full px-3 py-2.5 rounded-xl border border-rose-300 bg-white font-bold text-sm" />
+        <input id="udhar-location-input" type="text" placeholder="Location / Route (Optional)" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm" />
+        <p class="text-[11px] text-rose-700 font-medium">
+          All purchased items and quantities are automatically logged to this customer's Khata folder.
+        </p>
+      </div>
+
+      <p id="checkout-error-msg" class="hidden text-xs font-bold text-rose-600 text-center"></p>
+
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button onclick="finalizeSale(false)" class="py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-display text-sm uppercase tracking-wider shadow">
+          Save Invoice ✓
+        </button>
+        <button onclick="finalizeSale(true)" class="py-3.5 rounded-xl bg-mdBlue hover:bg-mdBlueDark text-white font-display text-sm uppercase tracking-wider shadow">
+          Save &amp; Bill Image →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL 2: OWNER CUSTOMER RATE CARD EDITOR
+  ======================================================================== -->
+  <div id="customer-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div onclick="closeCustomerModal()" class="absolute inset-0 bg-slate-950/75 backdrop-blur-xs"></div>
+    <div class="relative w-full max-w-lg bg-white rounded-3xl p-5 shadow-2xl z-10 flex flex-col max-h-[90dvh]">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="font-display text-xl uppercase text-slate-900">Customer Account &amp; Custom Rates</h3>
+        <button onclick="closeCustomerModal()" class="w-8 h-8 rounded-lg bg-slate-100 font-bold">✕</button>
+      </div>
+
+      <div class="overflow-y-auto py-3 space-y-3 flex-1">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-[10px] font-bold uppercase text-slate-500">Mobile Number *</label>
+            <input id="cust-form-mobile" type="tel" inputmode="numeric" maxlength="10" placeholder="9876543210" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold text-sm" />
+          </div>
+          <div>
+            <label class="text-[10px] font-bold uppercase text-slate-500">Customer Name *</label>
+            <input id="cust-form-name" type="text" placeholder="RIJBAN BHAI" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold text-sm" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-[10px] font-bold uppercase text-slate-500">Location / Route</label>
+            <input id="cust-form-location" type="text" placeholder="PATHARIYA" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="text-[10px] font-bold uppercase text-slate-500">Opening Balance (+Due / -Adv)</label>
+            <input id="cust-form-due" type="number" inputmode="numeric" placeholder="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold text-sm text-rose-700" />
+          </div>
+        </div>
+
+        <div class="text-[11px] font-extrabold uppercase text-mdBlue pt-1">
+          Custom Product Rates — Crate &amp; Loose (₹)
+        </div>
+        <div id="cust-form-rates-list" class="space-y-2">
+          <!-- 24 product custom rate inputs -->
+        </div>
+      </div>
+
+      <button onclick="saveCustomerProfile()" class="mt-3 w-full py-3.5 rounded-xl bg-navy text-white font-display text-base uppercase tracking-wider">
+        SAVE CUSTOMER ACCOUNT ✓
+      </button>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL 3: DIGITAL BILL IMAGE PREVIEW & DIRECT WHATSAPP IMAGE SHARE
+  ======================================================================== -->
+  <div id="bill-image-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div onclick="closeBillImageModal()" class="absolute inset-0 bg-slate-950/80 backdrop-blur-xs"></div>
+    <div class="relative w-full max-w-md bg-white rounded-3xl p-4 sm:p-5 shadow-2xl z-10 flex flex-col max-h-[92dvh]">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-widest text-mdBlue">Official Digital Receipt</span>
+          <h3 class="font-display text-xl uppercase text-slate-900">Invoice Image Ready</h3>
+        </div>
+        <button onclick="closeBillImageModal()" class="w-9 h-9 rounded-xl bg-slate-100 font-bold">✕</button>
+      </div>
+
+      <div class="my-3 overflow-y-auto flex-1 bg-slate-100 rounded-2xl p-3 flex justify-center items-start border border-slate-200">
+        <img id="generated-bill-preview-img" alt="Sharma Doodh Dairy Digital Bill" class="w-full max-w-[340px] h-auto rounded-xl shadow-md border border-slate-300" />
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button onclick="downloadGeneratedBillPng()" class="py-3 rounded-xl border-2 border-slate-300 bg-white hover:bg-slate-50 text-slate-900 font-display text-sm uppercase tracking-wider">
+          ⬇ Save Image
+        </button>
+        <button onclick="shareGeneratedBillOnWhatsApp()" class="py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-display text-sm uppercase tracking-wider shadow-md flex items-center justify-center gap-1.5">
+          <span>Share on WhatsApp</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="app-toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 opacity-0 pointer-events-none transition-all duration-300">
+    <div class="bg-slate-900 text-white px-4 py-2.5 rounded-full shadow-xl text-xs font-bold border border-white/15">
+      <span id="app-toast-text">Saved</span>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. COMPLETE 24-PRODUCT MOTHER DAIRY AGENCY CATALOG (CRATE + LOOSE RATES)
+    // =========================================================================
+    const DEFAULT_CATALOG_VARIANTS = [
+      // FRESH & UHT MILK
+      { id: 'tm-500ml', name: 'TM (500ML)', category: 'milk', looseUnit: '500ml Pkt', crateUnit: 'Crate (24×500ml)', packsPerCrate: 24, defaultLooseRate: 29, defaultCrateRate: 684 },
+      { id: 'tm-1l', name: 'TM (1L)', category: 'milk', looseUnit: '1L Pkt', crateUnit: 'Crate (12×1L)', packsPerCrate: 12, defaultLooseRate: 56, defaultCrateRate: 624 },
+      { id: 'super-tea-plus', name: 'SUPER-TEA plus(1L)', category: 'milk', looseUnit: '1L Pkt', crateUnit: 'Crate (12×1L)', packsPerCrate: 12, defaultLooseRate: 65, defaultCrateRate: 768 },
+      { id: 'super-tea-1l', name: 'Super-Tea (1L)', category: 'milk', looseUnit: '1L Pkt', crateUnit: 'Crate (12×1L)', packsPerCrate: 12, defaultLooseRate: 63, defaultCrateRate: 744 },
+      { id: 'gold-6l', name: 'GOLD (6L)', category: 'milk', looseUnit: '6L Pack', crateUnit: 'Crate (2×6L)', packsPerCrate: 2, defaultLooseRate: 405, defaultCrateRate: 804 },
+      { id: 'gold-1l', name: 'GOLD (1L)', category: 'milk', looseUnit: '1L Pkt', crateUnit: 'Crate (12×1L)', packsPerCrate: 12, defaultLooseRate: 68, defaultCrateRate: 810 },
+      { id: 'gold-500ml', name: 'GOLD (500ML)', category: 'milk', looseUnit: '500ml Pkt', crateUnit: 'Crate (24×500ml)', packsPerCrate: 24, defaultLooseRate: 34, defaultCrateRate: 810 },
+      { id: 'dtm-170ml', name: 'DTM (170ML)', category: 'milk', looseUnit: '170ml Pkt', crateUnit: 'Crate (70×170ml)', packsPerCrate: 70, defaultLooseRate: 8, defaultCrateRate: 560 },
+      { id: 'cow-milk-1l', name: 'Fresh Cow Milk (1L)', category: 'milk', looseUnit: '1L Pkt', crateUnit: 'Crate (12×1L)', packsPerCrate: 12, defaultLooseRate: 58, defaultCrateRate: 672 },
+      { id: 'uht-toned-1l', name: 'UHT Toned Tetra (1L)', category: 'milk', looseUnit: '1L Tetra', crateUnit: 'Case (12×1L)', packsPerCrate: 12, defaultLooseRate: 72, defaultCrateRate: 828 },
+
+      // CURD, CHAACH & LASSI
+      { id: 'dahi-madka', name: 'DAHI MADKA (1kg)', category: 'curd-lassi', looseUnit: '1kg Tub', crateUnit: 'Crate (12×1kg)', packsPerCrate: 12, defaultLooseRate: 76, defaultCrateRate: 900 },
+      { id: 'classic-dahi-400g', name: 'Classic Thick Dahi (400g)', category: 'curd-lassi', looseUnit: '400g Cup', crateUnit: 'Crate (24×400g)', packsPerCrate: 24, defaultLooseRate: 38, defaultCrateRate: 840 },
+      { id: 'namkeen-matha', name: 'NAMKEEN MATHA', category: 'curd-lassi', looseUnit: '425ml Pkt', crateUnit: 'Crate (24×425ml)', packsPerCrate: 24, defaultLooseRate: 18, defaultCrateRate: 400 },
+      { id: 'tadka-chaach', name: 'Tadka Chaach (425ml)', category: 'curd-lassi', looseUnit: '425ml Pkt', crateUnit: 'Crate (24×425ml)', packsPerCrate: 24, defaultLooseRate: 20, defaultCrateRate: 432 },
+      { id: 'lassi', name: 'Creamy Sweet Lassi', category: 'curd-lassi', looseUnit: '200ml Pkt', crateUnit: 'Case (30×200ml)', packsPerCrate: 30, defaultLooseRate: 26, defaultCrateRate: 750 },
+      { id: 'mishti-doi', name: 'Authentic Mishti Doi', category: 'curd-lassi', looseUnit: '400g Cup', crateUnit: 'Crate (12×400g)', packsPerCrate: 12, defaultLooseRate: 55, defaultCrateRate: 600 },
+
+      // PANEER, BUTTER & CHEESE
+      { id: 'paneer', name: 'PANEER (Malai Bulk)', category: 'paneer-butter', looseUnit: '1kg Loose', crateUnit: '5kg Bulk Slab', packsPerCrate: 5, defaultLooseRate: 280, defaultCrateRate: 1375 },
+      { id: 'table-butter', name: 'Pasteurised Table Butter', category: 'paneer-butter', looseUnit: '100g Pack', crateUnit: 'Box (20×500g)', packsPerCrate: 20, defaultLooseRate: 58, defaultCrateRate: 5200 },
+      { id: 'white-butter', name: 'Unsalted White Butter', category: 'paneer-butter', looseUnit: '500g Tub', crateUnit: 'Case (12×500g)', packsPerCrate: 12, defaultLooseRate: 285, defaultCrateRate: 3180 },
+      { id: 'cheese-slices', name: 'Processed Cheese Slices', category: 'paneer-butter', looseUnit: '200g Pack', crateUnit: 'HoReCa (750g)', packsPerCrate: 10, defaultLooseRate: 145, defaultCrateRate: 465 },
+      { id: 'mozzarella-cheese', name: 'Diced Mozzarella Cheese', category: 'paneer-butter', looseUnit: '1kg Pack', crateUnit: 'Case (10×1kg)', packsPerCrate: 10, defaultLooseRate: 480, defaultCrateRate: 4450 },
+
+      // GHEE & DAIRY WHITENER
+      { id: 'pure-cow-ghee', name: 'Pure Cow Ghee', category: 'ghee-dairy', looseUnit: '1L Pack', crateUnit: '15kg Halwai Tin', packsPerCrate: 15, defaultLooseRate: 645, defaultCrateRate: 9150 },
+      { id: 'desi-ghee', name: 'Rich Desi Ghee', category: 'ghee-dairy', looseUnit: '1L Pack', crateUnit: '15kg Halwai Tin', packsPerCrate: 15, defaultLooseRate: 625, defaultCrateRate: 8850 },
+      { id: 'dairy-whitener', name: 'Daily Dairy Whitener', category: 'ghee-dairy', looseUnit: '400g Pack', crateUnit: 'Bag (10×1kg)', packsPerCrate: 10, defaultLooseRate: 215, defaultCrateRate: 4750 },
+
+      // FLAVOURED BEVERAGES
+      { id: 'kesar-elaichi-milk', name: 'Kesar Elaichi Milk', category: 'flavoured', looseUnit: '180ml Bottle', crateUnit: 'Case (24 Btl)', packsPerCrate: 24, defaultLooseRate: 30, defaultCrateRate: 648 },
+      { id: 'chocolate-milk', name: 'Belgian Chocolate Milk', category: 'flavoured', looseUnit: '180ml Bottle', crateUnit: 'Case (24 Btl)', packsPerCrate: 24, defaultLooseRate: 30, defaultCrateRate: 648 },
+      { id: 'cold-coffee', name: 'Chilled Café Cold Coffee', category: 'flavoured', looseUnit: '180ml Bottle', crateUnit: 'Case (24 Btl)', packsPerCrate: 24, defaultLooseRate: 35, defaultCrateRate: 756 }
+    ];
+
+    let EXCEL_VARIANTS = DEFAULT_CATALOG_VARIANTS.map(v => ({ ...v }));
+
+    const STORAGE_KEYS = {
+      SETTINGS: 'sdd_pos_settings_v1',
+      CUSTOMERS: 'sdd_pos_customers_v1',
+      TRANSACTIONS: 'sdd_pos_tx_v1',
+      STANDARD_RATES: 'sdd_pos_std_rates_v1'
+    };
+
+    const SIXTY_DAYS_MS = 60 * 24 * 60 * 60 * 1000;
+    let activePosCategory = 'all';
+
+    let settings = {
+      ownerPin: '1111',
+      partnerPin: '2222',
+      upiId: 'sharmadoodhdairy@okaxis',
+      upiName: 'Sharma Doodh Dairy',
+      firebaseConfig: ''
+    };
+
+    let customers = [
+      {
+        key: '9826000001_RIJBAN BHAI',
+        mobile: '9826000001',
+        name: 'RIJBAN BHAI',
+        location: 'PATHARIYA',
+        currentDue: 4264,
+        lastDeposit: 26244,
+        customRates: {},
+        udharHistory: [
+          {
+            id: 'INIT_1',
+            entryType: 'CREDIT_BILL',
+            date: '14/12/2026',
+            timestamp: Date.now() - 86400000,
+            itemsSummary: 'TM (500ML) × 6, DTM (170ML) × 20',
+            amount: 4264,
+            runningBalance: 4264,
+            operatorName: 'Sunil Sharma'
+          }
+        ]
+      }
+    ];
+
+    let transactions = [];
+    let selectedLoginRole = 'OWNER';
+    let activeOperator = null;
+    let posBillItems = [];
+    let selectedPayMode = 'CASH';
+    let reportMode = 'TODAY';
+    let selectedDepositCustomerKey = null;
+    let activeFolderCustomerKey = null;
+    let billTimerInterval = null;
+    let billSeconds = 0;
+    let db = null;
+    let activeBillPngDataUrl = '';
+    let activeBillFilename = 'Sharma_Dairy_Bill.png';
+    let activeBillCustomerMobile = '';
+    let activeBillFallbackText = '';
+
+    // Helper for Signed Balance Formatting (Due vs Advance vs Settled)
+    function formatBalanceMeta(signedDue) {
+      const num = Math.round(Number(signedDue) || 0);
+      if (num > 0) {
+        return {
+          status: 'DUE',
+          label: 'Due Balance',
+          shortTag: `₹${num.toLocaleString('en-IN')} Due`,
+          formatted: `₹${num.toLocaleString('en-IN')}`,
+          absAmount: num,
+          textClass: 'text-rose-600',
+          badgeClass: 'bg-rose-100 text-rose-800 border-rose-200'
+        };
+      }
+      if (num < 0) {
+        const adv = Math.abs(num);
+        return {
+          status: 'ADVANCE',
+          label: 'Advance Credit',
+          shortTag: `₹${adv.toLocaleString('en-IN')} Advance`,
+          formatted: `₹${adv.toLocaleString('en-IN')} Adv`,
+          absAmount: adv,
+          textClass: 'text-emerald-600',
+          badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200'
+        };
+      }
+      return {
+        status: 'SETTLED',
+        label: 'Settled',
+        shortTag: '₹0 Settled',
+        formatted: '₹0',
+        absAmount: 0,
+        textClass: 'text-slate-600',
+        badgeClass: 'bg-slate-100 text-slate-700 border-slate-200'
+      };
+    }
+
+    // Automatic 60-Day Retention Cleanup (Preserves exact closing Due or Advance balance!)
+    function enforceSixtyDayRetention() {
+      const cutoff = Date.now() - SIXTY_DAYS_MS;
+      let mutated = false;
+
+      const beforeTxCount = transactions.length;
+      transactions = transactions.filter(t => !t.timestamp || Number(t.timestamp) >= cutoff);
+      if (transactions.length !== beforeTxCount) mutated = true;
+
+      customers.forEach(c => {
+        if (Array.isArray(c.udharHistory)) {
+          const beforeHist = c.udharHistory.length;
+          c.udharHistory = c.udharHistory.filter(h => !h.timestamp || Number(h.timestamp) >= cutoff);
+          if (c.udharHistory.length !== beforeHist) mutated = true;
+        }
+      });
+
+      if (mutated) persistAllState();
+    }
+
+    // =========================================================================
+    // 2. INITIALIZATION & STORAGE + FIREBASE LIVE SYNC
+    // =========================================================================
+    function loadAppState() {
+      try {
+        const s = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+        if (s) settings = { ...settings, ...JSON.parse(s) };
+        const stdR = localStorage.getItem(STORAGE_KEYS.STANDARD_RATES);
+        if (stdR) {
+          const parsedRates = JSON.parse(stdR);
+          EXCEL_VARIANTS.forEach(v => {
+            if (parsedRates[v.id]) {
+              if (Number(parsedRates[v.id].crateRate) > 0) v.defaultCrateRate = Number(parsedRates[v.id].crateRate);
+              if (Number(parsedRates[v.id].looseRate) > 0) v.defaultLooseRate = Number(parsedRates[v.id].looseRate);
+            }
+          });
+        }
+        const c = localStorage.getItem(STORAGE_KEYS.CUSTOMERS);
+        if (c) customers = JSON.parse(c);
+        const t = localStorage.getItem(STORAGE_KEYS.TRANSACTIONS);
+        if (t) transactions = JSON.parse(t);
+      } catch (e) {}
+
+      enforceSixtyDayRetention();
+
+      if (settings.firebaseConfig) {
+        initFirebaseSync(settings.firebaseConfig);
+      }
+    }
+
+    function persistAllState() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
+        localStorage.setItem(STORAGE_KEYS.CUSTOMERS, JSON.stringify(customers));
+        localStorage.setItem(STORAGE_KEYS.TRANSACTIONS, JSON.stringify(transactions));
+      } catch (e) {}
+    }
+
+    function initFirebaseSync(rawConfigStr) {
+      try {
+        const cfg = JSON.parse(rawConfigStr);
+        if (!firebase.apps.length) {
+          firebase.initializeApp(cfg);
+        }
+        db = firebase.firestore();
+        db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
+
+        db.collection('sdd_customers').onSnapshot(snap => {
+          const cloudCusts = [];
+          snap.forEach(doc => cloudCusts.push(doc.data()));
+          if (cloudCusts.length > 0) {
+            customers = cloudCusts;
+            enforceSixtyDayRetention();
+            localStorage.setItem(STORAGE_KEYS.CUSTOMERS, JSON.stringify(customers));
+            refreshAllViews();
+          }
+        });
+
+        db.collection('sdd_transactions').orderBy('timestamp', 'desc').limit(500).onSnapshot(snap => {
+          const cloudTxs = [];
+          snap.forEach(doc => cloudTxs.push(doc.data()));
+          if (cloudTxs.length > 0) {
+            transactions = cloudTxs;
+            enforceSixtyDayRetention();
+            localStorage.setItem(STORAGE_KEYS.TRANSACTIONS, JSON.stringify(transactions));
+            refreshAllViews();
+          }
+        });
+
+        const ind = document.getElementById('cloud-status-indicator');
+        if (ind) ind.textContent = '● 2-Phone Cloud Live';
+      } catch (e) {
+        showToast('Invalid Firebase Config JSON');
+      }
+    }
+
+    function syncCustomerToCloud(custObj) {
+      if (db && custObj && custObj.key) {
+        db.collection('sdd_customers').doc(custObj.key.replace(/[^a-zA-Z0-9_]/g, '_')).set(custObj).catch(() => {});
+      }
+    }
+
+    function syncTxToCloud(txObj) {
+      if (db && txObj && txObj.id) {
+        db.collection('sdd_transactions').doc(txObj.id).set(txObj).catch(() => {});
+      }
+    }
+
+    // =========================================================================
+    // 3. STRICT ROLE-BASED LOGIN (SUNIL SHARMA vs RAHUL SONI)
+    // =========================================================================
+    function selectLoginRole(role) {
+      selectedLoginRole = role;
+      const ownerBtn = document.getElementById('select-owner-btn');
+      const partnerBtn = document.getElementById('select-partner-btn');
+      const label = document.getElementById('login-role-label');
+
+      if (role === 'OWNER') {
+        ownerBtn.classList.add('border-gold', 'bg-navyLight');
+        ownerBtn.classList.remove('border-white/15', 'bg-navyLight/60');
+        partnerBtn.classList.remove('border-gold', 'bg-navyLight');
+        partnerBtn.classList.add('border-white/15', 'bg-navyLight/60');
+        label.textContent = 'Enter PIN for Sunil Sharma';
+        label.className = 'text-xs font-bold uppercase tracking-wider text-gold';
+      } else {
+        partnerBtn.classList.add('border-gold', 'bg-navyLight');
+        partnerBtn.classList.remove('border-white/15', 'bg-navyLight/60');
+        ownerBtn.classList.remove('border-gold', 'bg-navyLight');
+        ownerBtn.classList.add('border-white/15', 'bg-navyLight/60');
+        label.textContent = 'Enter PIN for Rahul Soni';
+        label.className = 'text-xs font-bold uppercase tracking-wider text-sky-300';
+      }
+      document.getElementById('login-pin-input').value = '';
+      document.getElementById('login-error-msg').classList.add('hidden');
+      document.getElementById('login-pin-input').focus();
+    }
+
+    function handleLogin() {
+      const pin = document.getElementById('login-pin-input').value.trim();
+      const errEl = document.getElementById('login-error-msg');
+
+      if (selectedLoginRole === 'OWNER' && pin === settings.ownerPin) {
+        activeOperator = { role: 'OWNER', name: 'Sunil Sharma', initials: 'SS' };
+      } else if (selectedLoginRole === 'PARTNER' && pin === settings.partnerPin) {
+        activeOperator = { role: 'PARTNER', name: 'Rahul Soni', initials: 'RS' };
+      } else {
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      errEl.classList.add('hidden');
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+
+      const isOwner = activeOperator.role === 'OWNER';
+      document.getElementById('header-avatar').textContent = activeOperator.initials;
+      document.getElementById('header-operator-name').textContent = activeOperator.name;
+      const rolePill = document.getElementById('header-role-pill');
+      rolePill.textContent = activeOperator.role;
+      rolePill.className = isOwner
+        ? 'text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-gold/20 text-gold'
+        : 'text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-sky-400/20 text-sky-300';
+
+      document.querySelectorAll('.owner-only').forEach(el => {
+        if (isOwner) el.classList.remove('hidden');
+        else el.classList.add('hidden');
+      });
+
+      document.getElementById('live-date-label').textContent = new Date().toLocaleDateString('en-IN', {
+        day: '2-digit', month: 'short', year: 'numeric'
+      });
+
+      switchTab('pos');
+      refreshAllViews();
+    }
+
+    function logoutOperator() {
+      activeOperator = null;
+      stopBillTimer();
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+      document.getElementById('login-pin-input').value = '';
+    }
+
+    function switchTab(tabName) {
+      if (activeOperator?.role !== 'OWNER' && ['hisab', 'khata', 'settings'].includes(tabName)) {
+        showToast('Owner Access Only');
+        return;
+      }
+
+      document.querySelectorAll('.app-view').forEach(v => v.classList.add('hidden'));
+      document.querySelectorAll('.app-tab').forEach(b => {
+        b.classList.remove('bg-navy', 'text-white');
+        b.classList.add('text-slate-700');
+      });
+
+      const targetView = document.getElementById(`view-${tabName}`);
+      if (targetView) targetView.classList.remove('hidden');
+
+      const activeBtn = document.querySelector(`.app-tab[data-tab="${tabName}"]`);
+      if (activeBtn) {
+        activeBtn.classList.add('bg-navy', 'text-white');
+        activeBtn.classList.remove('text-slate-700');
+      }
+
+      if (tabName === 'deposit') renderDepositLookup();
+      if (tabName === 'hisab') renderOwnerHisab();
+      if (tabName === 'khata') {
+        closeCustomerFolder();
+        renderOwnerCustomers();
+      }
+      if (tabName === 'settings') {
+        populateSettingsForm();
+        switchSettingsSubtab('GENERAL');
+      }
+    }
+    function getRatesForCustomer(variantId, customerKey) {
+      const v = EXCEL_VARIANTS.find(x => x.id === variantId);
+      if (!v) return { crateRate: 0, looseRate: 0 };
+      let crateRate = v.defaultCrateRate;
+      let looseRate = v.defaultLooseRate;
+
+      if (customerKey && customerKey !== 'WALKIN') {
+        const cust = customers.find(c => c.key === customerKey);
+        if (cust && cust.customRates && cust.customRates[variantId] !== undefined) {
+          const entry = cust.customRates[variantId];
+          if (typeof entry === 'object' && entry !== null) {
+            if (Number(entry.crateRate) > 0) crateRate = Number(entry.crateRate);
+            if (Number(entry.looseRate) > 0) looseRate = Number(entry.looseRate);
+          } else if (Number(entry) > 0) {
+            // Legacy single-rate support
+            if (v.id === 'dtm-170ml' || v.id === 'paneer' || v.id === 'dahi-madka' || v.id === 'lassi') {
+              looseRate = Number(entry);
+            } else {
+              crateRate = Number(entry);
+            }
+          }
+        }
+      }
+      return { crateRate, looseRate };
+    }
+
+    function setPosCategory(cat) {
+      activePosCategory = cat;
+      document.querySelectorAll('.pos-cat-btn').forEach(btn => {
+        if (btn.dataset.posCat === cat) {
+          btn.classList.add('bg-navy', 'text-white');
+          btn.classList.remove('bg-white', 'border', 'border-slate-300', 'text-slate-700');
+        } else {
+          btn.classList.remove('bg-navy', 'text-white');
+          btn.classList.add('bg-white', 'border', 'border-slate-300', 'text-slate-700');
+        }
+      });
+      renderPosTiles();
+    }
+
+    function handlePosCustomerChange() {
+      const key = document.getElementById('pos-customer-select').value;
+      const banner = document.getElementById('pos-customer-due-banner');
+      const labelEl = document.getElementById('pos-customer-due-label');
+      const prevDueEl = document.getElementById('pos-customer-prev-due');
+      const noteEl = document.getElementById('pos-rate-tier-note');
+
+      if (key !== 'WALKIN') {
+        const cust = customers.find(c => c.key === key);
+        if (cust) {
+          const meta = formatBalanceMeta(cust.currentDue);
+          banner.classList.remove('hidden');
+          labelEl.textContent = meta.status === 'ADVANCE' ? 'Available Advance Credit:' : 'Previous Balance:';
+          prevDueEl.textContent = meta.formatted;
+          prevDueEl.className = `font-display text-base ${meta.textClass}`;
+          noteEl.textContent = `Custom Rates: ${cust.name}`;
+        }
+      } else {
+        banner.classList.add('hidden');
+        noteEl.textContent = 'Walk-in Standard Rates';
+      }
+
+      posBillItems.forEach(item => {
+        const rates = getRatesForCustomer(item.variantId, key);
+        item.crateRate = rates.crateRate;
+        item.looseRate = rates.looseRate;
+      });
+      renderPosTiles();
+      renderPosBillLines();
+    }
+
+    function renderPosTiles() {
+      const grid = document.getElementById('pos-product-tiles');
+      const custKey = document.getElementById('pos-customer-select').value;
+      const searchQ = (document.getElementById('pos-product-search')?.value || '').toLowerCase().trim();
+
+      const filtered = EXCEL_VARIANTS.filter(v => {
+        const matchesCat = activePosCategory === 'all' || v.category === activePosCategory;
+        const matchesQ = !searchQ || v.name.toLowerCase().includes(searchQ) || v.looseUnit.toLowerCase().includes(searchQ) || v.crateUnit.toLowerCase().includes(searchQ);
+        return matchesCat && matchesQ;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full p-4 text-center text-xs text-slate-400 bg-white rounded-xl border border-slate-200">No matching product found.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(v => {
+        const rates = getRatesForCustomer(v.id, custKey);
+        const inBill = posBillItems.find(x => x.variantId === v.id);
+        const totalBadgeCount = inBill ? (inBill.crateQty + inBill.looseQty) : 0;
+        const qtyBadge = totalBadgeCount > 0
+          ? `<span class="absolute -top-1.5 -right-1.5 px-1.5 h-5 rounded-full bg-mdBlue text-white font-bold text-[10px] flex items-center justify-center shadow">${inBill.crateQty > 0 ? `${inBill.crateQty}C` : ''}${inBill.crateQty > 0 && inBill.looseQty > 0 ? '+' : ''}${inBill.looseQty > 0 ? `${inBill.looseQty}P` : ''}</span>`
+          : '';
+
+        return `
+          <div class="relative p-2.5 rounded-2xl bg-white border ${inBill ? 'border-mdBlue ring-2 ring-mdBlue/20' : 'border-slate-200'} transition shadow-2xs flex flex-col justify-between gap-2">
+            ${qtyBadge}
+            <div class="font-display text-xs sm:text-sm uppercase text-slate-900 leading-tight line-clamp-1">${v.name}</div>
+            <div class="grid grid-cols-2 gap-1">
+              <button onclick="tapAddPosSplit('${v.id}', 'CRATE')" class="py-1.5 px-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-300 text-center active:scale-95 transition">
+                <span class="block text-[9px] font-extrabold uppercase text-amber-900">+1 Crate</span>
+                <span class="block font-display text-xs text-amber-950">₹${rates.crateRate}</span>
+              </button>
+              <button onclick="tapAddPosSplit('${v.id}', 'LOOSE')" class="py-1.5 px-1 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-300 text-center active:scale-95 transition">
+                <span class="block text-[9px] font-extrabold uppercase text-mdBlue">+1 Loose</span>
+                <span class="block font-display text-xs text-slate-900">₹${rates.looseRate}</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function resetPosBill() {
+      posBillItems = [];
+      stopBillTimer();
+      renderPosTiles();
+      renderPosBillLines();
+    }
+
+    function startBillTimerIfNeeded() {
+      if (billTimerInterval) return;
+      billSeconds = 0;
+      const pill = document.getElementById('bill-timer-pill');
+      const txt = document.getElementById('bill-timer-text');
+      if (pill) pill.classList.remove('hidden');
+      billTimerInterval = setInterval(() => {
+        billSeconds += 1;
+        const mins = String(Math.floor(billSeconds / 60)).padStart(2, '0');
+        const secs = String(billSeconds % 60).padStart(2, '0');
+        if (txt) txt.textContent = `${mins}:${secs}`;
+      }, 1000);
+    }
+
+    function stopBillTimer() {
+      if (billTimerInterval) {
+        clearInterval(billTimerInterval);
+        billTimerInterval = null;
+      }
+      billSeconds = 0;
+      const txt = document.getElementById('bill-timer-text');
+      if (txt) txt.textContent = '00:00';
+    }
+
+    function refreshAllViews() {
+      const sel = document.getElementById('pos-customer-select');
+      if (sel) {
+        const prevVal = sel.value || 'WALKIN';
+        sel.innerHTML = `<option value="WALKIN">Walk-in Customer (Standard Agency Rates)</option>` +
+          customers.map(c => {
+            const meta = formatBalanceMeta(c.currentDue);
+            return `<option value="${c.key}">${c.name} (${c.mobile}) — ${meta.shortTag}</option>`;
+          }).join('');
+        if ([...sel.options].some(o => o.value === prevVal)) {
+          sel.value = prevVal;
+        }
+      }
+      renderPosTiles();
+      renderPosBillLines();
+      renderDepositLookup();
+      if (activeOperator?.role === 'OWNER') {
+        renderOwnerCustomers();
+        renderOwnerHisab();
+      }
+    }
+
+    function renderLiveQrCode(containerId, amount) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      container.innerHTML = '';
+      const cleanAmt = Math.max(0, Number(amount) || 0);
+      const upiId = encodeURIComponent(settings.upiId || 'sharmadoodhdairy@okaxis');
+      const payee = encodeURIComponent(settings.upiName || 'Sharma Doodh Dairy');
+      const upiUri = `upi://pay?pa=${upiId}&pn=${payee}&am=${cleanAmt}&cu=INR`;
+
+      if (typeof QRCode !== 'undefined') {
+        new QRCode(container, {
+          text: upiUri,
+          width: containerId === 'split-upi-qr-container' ? 84 : 152,
+          height: containerId === 'split-upi-qr-container' ? 84 : 152,
+          colorDark: '#0B192C',
+          colorLight: '#FFFFFF',
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      } else {
+        container.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(upiUri)}" alt="UPI QR" class="w-full h-full object-contain" />`;
+      }
+    }
+
+    function openCheckoutModal() {
+      const total = getPosBillTotal();
+      if (posBillItems.length === 0 || total <= 0) {
+        showToast('Add at least 1 product to bill first');
+        return;
+      }
+
+      document.getElementById('checkout-modal-total').textContent = `₹${total.toLocaleString('en-IN')}`;
+      document.getElementById('cash-given-input').value = '';
+      document.getElementById('cash-change-output').textContent = '₹0';
+      document.getElementById('split-cash-input').value = '';
+      document.getElementById('split-upi-input').value = total;
+      document.getElementById('checkout-error-msg').classList.add('hidden');
+
+      const custKey = document.getElementById('pos-customer-select').value;
+      if (custKey !== 'WALKIN') {
+        const cust = customers.find(c => c.key === custKey);
+        if (cust) {
+          document.getElementById('udhar-mobile-input').value = cust.mobile;
+          document.getElementById('udhar-name-input').value = cust.name;
+          document.getElementById('udhar-location-input').value = cust.location || '';
+        }
+      } else {
+        document.getElementById('udhar-mobile-input').value = '';
+        document.getElementById('udhar-name-input').value = '';
+        document.getElementById('udhar-location-input').value = '';
+      }
+
+      renderLiveQrCode('upi-qr-container', total);
+      renderLiveQrCode('split-upi-qr-container', total);
+      document.getElementById('upi-payee-display').textContent = settings.upiName || 'Sharma Doodh Dairy';
+      document.getElementById('upi-id-display').textContent = `${settings.upiId} • ₹${total.toLocaleString('en-IN')}`;
+      document.getElementById('split-upi-label').textContent = `₹${total.toLocaleString('en-IN')} via UPI`;
+
+      setPayMode('CASH');
+      const modal = document.getElementById('checkout-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeCheckoutModal() {
+      const modal = document.getElementById('checkout-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function setPayMode(mode) {
+      selectedPayMode = mode;
+      document.querySelectorAll('.pay-mode-btn').forEach(btn => {
+        if (btn.dataset.pay === mode) {
+          btn.classList.add('bg-navy', 'text-white');
+          btn.classList.remove('text-slate-700', 'text-rose-700');
+        } else {
+          btn.classList.remove('bg-navy', 'text-white');
+          btn.classList.add(btn.dataset.pay === 'UDHAR' ? 'text-rose-700' : 'text-slate-700');
+        }
+      });
+
+      ['CASH', 'UPI', 'SPLIT', 'UDHAR'].forEach(p => {
+        const panel = document.getElementById(`pay-panel-${p}`);
+        if (panel) {
+          if (p === mode) panel.classList.remove('hidden');
+          else panel.classList.add('hidden');
+        }
+      });
+    }
+
+    function setCashNote(noteVal) {
+      document.getElementById('cash-given-input').value = noteVal;
+      calcCashChange();
+    }
+
+    function calcCashChange() {
+      const total = getPosBillTotal();
+      const given = Number(document.getElementById('cash-given-input').value) || 0;
+      const change = Math.max(0, given - total);
+      document.getElementById('cash-change-output').textContent = `₹${change.toLocaleString('en-IN')}`;
+    }
+
+    function calcSplitUpi() {
+      const total = getPosBillTotal();
+      const cashPart = Math.min(total, Math.max(0, Number(document.getElementById('split-cash-input').value) || 0));
+      const upiPart = total - cashPart;
+      document.getElementById('split-upi-input').value = upiPart;
+      document.getElementById('split-upi-label').textContent = `₹${upiPart.toLocaleString('en-IN')} via UPI`;
+      renderLiveQrCode('split-upi-qr-container', upiPart);
+    }
+
+    function autofillUdharCustomerByMobile() {
+      const mob = document.getElementById('udhar-mobile-input').value.replace(/\D/g, '');
+      if (mob.length === 10) {
+        const existing = customers.find(c => c.mobile === mob);
+        if (existing) {
+          document.getElementById('udhar-name-input').value = existing.name;
+          document.getElementById('udhar-location-input').value = existing.location || '';
+        }
+      }
+    }
+
+    function getTodayIsoDate() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function calcLineSubtotal(item) {
+      const cAmt = (Number(item.crateQty) || 0) * (Number(item.crateRate) || 0);
+      const lAmt = (Number(item.looseQty) || 0) * (Number(item.looseRate) || 0);
+      return Math.round(cAmt + lAmt);
+    }
+
+    function getPosBillTotal() {
+      return posBillItems.reduce((sum, item) => sum + calcLineSubtotal(item), 0);
+    }
+
+    function tapAddPosSplit(variantId, unitType) {
+      const v = EXCEL_VARIANTS.find(x => x.id === variantId);
+      if (!v) return;
+      startBillTimerIfNeeded();
+
+      const custKey = document.getElementById('pos-customer-select').value;
+      const rates = getRatesForCustomer(variantId, custKey);
+      let existing = posBillItems.find(x => x.variantId === variantId);
+
+      if (!existing) {
+        existing = {
+          variantId: v.id,
+          name: v.name,
+          crateQty: unitType === 'CRATE' ? 1 : 0,
+          looseQty: unitType === 'LOOSE' ? 1 : 0,
+          crateRate: rates.crateRate,
+          looseRate: rates.looseRate
+        };
+        posBillItems.push(existing);
+      } else {
+        if (unitType === 'CRATE') existing.crateQty += 1;
+        else existing.looseQty += 1;
+      }
+
+      renderPosTiles();
+      renderPosBillLines();
+    }
+
+    function updatePosLineQty(variantId, field, rawVal) {
+      const item = posBillItems.find(x => x.variantId === variantId);
+      if (!item) return;
+      const val = Math.max(0, Number(rawVal) || 0);
+      item[field] = field === 'crateQty' ? Math.round(val * 2) / 2 : Math.round(val);
+      if (item.crateQty <= 0 && item.looseQty <= 0) {
+        posBillItems = posBillItems.filter(x => x.variantId !== variantId);
+      }
+      renderPosTiles();
+      renderPosBillLines();
+    }
+
+    function updatePosLineRate(variantId, field, rawVal) {
+      const item = posBillItems.find(x => x.variantId === variantId);
+      if (!item) return;
+      item[field] = Math.max(0, Number(rawVal) || 0);
+      renderPosBillLines();
+    }
+
+    function removePosLine(variantId) {
+      posBillItems = posBillItems.filter(x => x.variantId !== variantId);
+      renderPosTiles();
+      renderPosBillLines();
+    }
+
+    function renderPosBillLines() {
+      const container = document.getElementById('pos-bill-lines');
+      const countEl = document.getElementById('pos-item-count');
+      const totalEl = document.getElementById('pos-grand-total');
+
+      if (countEl) countEl.textContent = `${posBillItems.length} ${posBillItems.length === 1 ? 'Item' : 'Items'}`;
+      if (totalEl) totalEl.textContent = `₹${getPosBillTotal().toLocaleString('en-IN')}`;
+
+      if (!container) return;
+      if (posBillItems.length === 0) {
+        container.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">Tap any dairy product above to start a fast bill.</div>`;
+        return;
+      }
+
+      container.innerHTML = posBillItems.map(item => {
+        const sub = calcLineSubtotal(item);
+        return `
+          <div class="p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-display text-sm uppercase text-slate-900">${item.name}</span>
+              <div class="flex items-center gap-2">
+                <span class="font-display text-base text-mdBlue">₹${sub.toLocaleString('en-IN')}</span>
+                <button onclick="removePosLine('${item.variantId}')" class="w-6 h-6 rounded-lg bg-rose-50 text-rose-600 font-bold text-xs">✕</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="p-2 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between gap-1">
+                <span class="text-[10px] font-bold uppercase text-amber-900">Crate</span>
+                <input type="number" step="0.5" min="0" value="${item.crateQty}" onchange="updatePosLineQty('${item.variantId}', 'crateQty', this.value)" class="w-12 text-center font-bold bg-white border border-amber-300 rounded py-0.5" />
+                <span class="text-[10px] text-amber-800">@₹</span>
+                <input type="number" min="0" value="${item.crateRate}" onchange="updatePosLineRate('${item.variantId}', 'crateRate', this.value)" class="w-14 text-right font-bold bg-white border border-amber-300 rounded px-1 py-0.5" />
+              </div>
+              <div class="p-2 rounded-xl bg-sky-50 border border-sky-200 flex items-center justify-between gap-1">
+                <span class="text-[10px] font-bold uppercase text-mdBlue">Loose</span>
+                <input type="number" step="1" min="0" value="${item.looseQty}" onchange="updatePosLineQty('${item.variantId}', 'looseQty', this.value)" class="w-12 text-center font-bold bg-white border border-sky-300 rounded py-0.5" />
+                <span class="text-[10px] text-mdBlue">@₹</span>
+                <input type="number" min="0" value="${item.looseRate}" onchange="updatePosLineRate('${item.variantId}', 'looseRate', this.value)" class="w-14 text-right font-bold bg-white border border-sky-300 rounded px-1 py-0.5" />
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function finalizeSale(openBillImage = false) {
+      const total = getPosBillTotal();
+      const errEl = document.getElementById('checkout-error-msg');
+      errEl.classList.add('hidden');
+
+      if (posBillItems.length === 0 || total <= 0) {
+        errEl.textContent = 'Add at least 1 product before saving.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      let cashAmount = 0;
+      let upiAmount = 0;
+      let udharAmount = 0;
+      let customerName = 'WALK-IN CUSTOMER';
+      let customerMobile = '';
+      let customerLocation = '';
+      let previousDueSnapshot = 0;
+      let currentDueSnapshot = 0;
+
+      const snapshotItems = posBillItems.map(i => {
+        const parts = [];
+        if (i.crateQty > 0) parts.push(`${i.crateQty} Crate @₹${i.crateRate}`);
+        if (i.looseQty > 0) parts.push(`${i.looseQty} Pkt @₹${i.looseRate}`);
+        const qtyDisplay = [
+          i.crateQty > 0 ? `${i.crateQty}C` : '',
+          i.looseQty > 0 ? `${i.looseQty}P` : ''
+        ].filter(Boolean).join('+');
+        const rateDisplay = [
+          i.crateQty > 0 ? `${i.crateRate}/C` : '',
+          i.looseQty > 0 ? `${i.looseRate}/P` : ''
+        ].filter(Boolean).join(' | ');
+
+        return {
+          variantId: i.variantId,
+          name: i.name,
+          crateQty: i.crateQty,
+          looseQty: i.looseQty,
+          crateRate: i.crateRate,
+          looseRate: i.looseRate,
+          qty: qtyDisplay,
+          rate: rateDisplay,
+          summaryLabel: `${i.name} (${parts.join(', ')})`,
+          amount: calcLineSubtotal(i)
+        };
+      });
+
+      const selectedCustKey = document.getElementById('pos-customer-select').value;
+      const preSelectedCust = selectedCustKey !== 'WALKIN' ? customers.find(c => c.key === selectedCustKey) : null;
+      if (preSelectedCust) {
+        customerName = preSelectedCust.name;
+        customerMobile = preSelectedCust.mobile;
+        customerLocation = preSelectedCust.location || '';
+        previousDueSnapshot = Number(preSelectedCust.currentDue || 0);
+        currentDueSnapshot = previousDueSnapshot;
+      }
+
+      const now = new Date();
+      const invoiceNo = `INV-${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}${String(now.getSeconds()).padStart(2, '0')}`;
+      const dateDisplay = now.toLocaleDateString('en-GB');
+
+      if (selectedPayMode === 'CASH') {
+        cashAmount = total;
+      } else if (selectedPayMode === 'UPI') {
+        upiAmount = total;
+      } else if (selectedPayMode === 'SPLIT') {
+        cashAmount = Math.min(total, Math.max(0, Number(document.getElementById('split-cash-input').value) || 0));
+        upiAmount = total - cashAmount;
+      } else if (selectedPayMode === 'UDHAR') {
+        customerMobile = document.getElementById('udhar-mobile-input').value.replace(/\D/g, '');
+        customerName = document.getElementById('udhar-name-input').value.trim().toUpperCase();
+        customerLocation = document.getElementById('udhar-location-input').value.trim().toUpperCase() || 'LOCAL';
+
+        if (!/^[6-9]\d{9}$/.test(customerMobile)) {
+          errEl.textContent = 'Please enter a valid 10-digit Mobile Number for credit billing.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        if (customerName.length < 2) {
+          errEl.textContent = 'Please enter Customer or Firm Name for credit billing.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        udharAmount = total;
+
+        const accountKey = `${customerMobile}_${customerName}`;
+        let cust = customers.find(c => c.key === accountKey || c.mobile === customerMobile);
+        const itemsSummaryStr = snapshotItems.map(x => x.summaryLabel).join(', ');
+
+        if (!cust) {
+          previousDueSnapshot = 0;
+          currentDueSnapshot = udharAmount;
+          cust = {
+            key: accountKey,
+            mobile: customerMobile,
+            name: customerName,
+            location: customerLocation,
+            currentDue: currentDueSnapshot,
+            lastDeposit: 0,
+            customRates: {},
+            udharHistory: [{
+              id: invoiceNo,
+              entryType: 'CREDIT_BILL',
+              date: dateDisplay,
+              timestamp: Date.now(),
+              itemsSummary: itemsSummaryStr,
+              amount: udharAmount,
+              runningBalance: currentDueSnapshot,
+              operatorName: activeOperator.name,
+              items: snapshotItems
+            }]
+          };
+          customers.unshift(cust);
+        } else {
+          previousDueSnapshot = Number(cust.currentDue || 0);
+          // Signed addition automatically adjusts any negative Advance credit!
+          cust.currentDue = previousDueSnapshot + udharAmount;
+          currentDueSnapshot = cust.currentDue;
+          if (customerLocation) cust.location = customerLocation;
+          cust.udharHistory = cust.udharHistory || [];
+          cust.udharHistory.unshift({
+            id: invoiceNo,
+            entryType: 'CREDIT_BILL',
+            date: dateDisplay,
+            timestamp: Date.now(),
+            itemsSummary: itemsSummaryStr,
+            amount: udharAmount,
+            runningBalance: currentDueSnapshot,
+            operatorName: activeOperator.name,
+            items: snapshotItems
+          });
+        }
+        syncCustomerToCloud(cust);
+      }
+
+      const tx = {
+        id: `TX_${Date.now()}`,
+        invoiceNo,
+        type: 'SALE',
+        dateIso: getTodayIsoDate(),
+        dateDisplay,
+        timeStr: now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+        timestamp: Date.now(),
+        operatorName: activeOperator.name,
+        operatorRole: activeOperator.role,
+        payMode: selectedPayMode,
+        totalAmount: total,
+        cashAmount,
+        upiAmount,
+        udharAmount,
+        customerMobile,
+        customerName,
+        customerLocation,
+        previousDueSnapshot,
+        currentDueSnapshot,
+        items: selectedPayMode === 'UDHAR' ? snapshotItems : [],
+        receiptItems: snapshotItems
+      };
+
+      transactions.unshift(tx);
+      enforceSixtyDayRetention();
+      persistAllState();
+      syncTxToCloud(tx);
+
+      closeCheckoutModal();
+      resetPosBill();
+      refreshAllViews();
+      showToast(`Invoice ${invoiceNo} Saved (₹${total}) ✓`);
+
+      if (openBillImage) {
+        generateAndShowDigitalBillImage({
+          invoiceNo: tx.invoiceNo,
+          dateDisplay: tx.dateDisplay,
+          timeStr: tx.timeStr,
+          customerName: tx.customerName,
+          customerMobile: tx.customerMobile,
+          customerLocation: tx.customerLocation,
+          payMode: tx.payMode,
+          items: snapshotItems,
+          todayBillTotal: total,
+          previousDue: previousDueSnapshot,
+          depositPaid: 0,
+          grandTotal: selectedPayMode === 'UDHAR' ? currentDueSnapshot : total
+        });
+      }
+    }
+
+    // =========================================================================
+    // 6. CREDIT DEPOSIT RECOVERY WITH ADVANCE CARRY-FORWARD
+    // =========================================================================
+    function renderDepositLookup() {
+      const q = (document.getElementById('deposit-search-input')?.value || '').toLowerCase().trim();
+      const listEl = document.getElementById('deposit-customer-list');
+      if (!listEl) return;
+
+      const matches = customers.filter(c =>
+        !q || c.mobile.includes(q) || c.name.toLowerCase().includes(q) || (c.location || '').toLowerCase().includes(q)
+      );
+
+      if (matches.length === 0) {
+        listEl.innerHTML = `<div class="p-4 text-center text-xs text-slate-400">No matching customer account found.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = matches.map(c => {
+        const meta = formatBalanceMeta(c.currentDue);
+        return `
+          <button onclick="selectDepositCustomer('${c.key}')" class="w-full p-3 rounded-xl border ${selectedDepositCustomerKey === c.key ? 'border-mdBlue bg-sky-50' : 'border-slate-200 bg-slate-50'} hover:border-mdBlue flex items-center justify-between text-left transition">
+            <div>
+              <div class="font-display text-base uppercase text-slate-900">${c.name}</div>
+              <div class="text-[11px] font-bold text-slate-500">${c.mobile} • ${c.location || 'LOCAL'}</div>
+            </div>
+            <div class="text-right">
+              <span class="text-[10px] font-bold uppercase text-slate-400 block">${meta.label}</span>
+              <span class="font-display text-lg ${meta.textClass}">${meta.formatted}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectDepositCustomer(customerKey) {
+      const cust = customers.find(c => c.key === customerKey);
+      if (!cust) return;
+      selectedDepositCustomerKey = customerKey;
+      renderDepositLookup();
+
+      const meta = formatBalanceMeta(cust.currentDue);
+      const card = document.getElementById('deposit-action-card');
+      card.classList.remove('hidden');
+      document.getElementById('dep-cust-mobile').textContent = cust.mobile;
+      document.getElementById('dep-cust-name').textContent = cust.name;
+      document.getElementById('dep-cust-location').textContent = cust.location || 'LOCAL';
+      document.getElementById('dep-prev-label').textContent = meta.label;
+      const prevEl = document.getElementById('dep-prev-due');
+      prevEl.textContent = meta.formatted;
+      prevEl.className = `font-display text-3xl ${meta.textClass}`;
+
+      document.getElementById('dep-amount-input').value = '';
+      updateDepositPreview();
+
+      const histEl = document.getElementById('dep-recent-items');
+      const hist = (cust.udharHistory || []).filter(h => h.entryType !== 'DEPOSIT');
+      histEl.innerHTML = hist.length === 0
+        ? `<div class="text-slate-400">No itemized credit entries yet.</div>`
+        : hist.slice(0, 6).map(h => `
+            <div class="py-1 border-b border-slate-200/70 last:border-0">
+              <span class="font-bold text-slate-800">${h.date}:</span> ${h.itemsSummary}
+              <span class="font-bold text-rose-700">(₹${Number(h.amount || 0).toLocaleString('en-IN')})</span>
+            </div>
+          `).join('');
+    }
+
+    function updateDepositPreview() {
+      const cust = customers.find(c => c.key === selectedDepositCustomerKey);
+      if (!cust) return;
+      const prevSigned = Number(cust.currentDue || 0);
+      const dep = Math.max(0, Number(document.getElementById('dep-amount-input').value) || 0);
+      // Signed math: if dep > prevSigned (e.g. 2202 - 3000 = -798), records ₹798 Advance!
+      const newSigned = prevSigned - dep;
+      const nextMeta = formatBalanceMeta(newSigned);
+
+      const labelEl = document.getElementById('dep-new-balance-label');
+      const valEl = document.getElementById('dep-new-balance');
+      if (newSigned < 0) {
+        labelEl.textContent = 'Advance Credit After Deposit:';
+        valEl.textContent = `₹${Math.abs(newSigned).toLocaleString('en-IN')} Advance`;
+        valEl.className = 'font-display text-xl text-emerald-700';
+      } else if (newSigned > 0) {
+        labelEl.textContent = 'Remaining Due After Deposit:';
+        valEl.textContent = `₹${newSigned.toLocaleString('en-IN')} Due`;
+        valEl.className = 'font-display text-xl text-rose-600';
+      } else {
+        labelEl.textContent = 'Balance After Deposit:';
+        valEl.textContent = '₹0 Settled';
+        valEl.className = 'font-display text-xl text-slate-800';
+      }
+    }
+
+    function submitUdharDeposit() {
+      const cust = customers.find(c => c.key === selectedDepositCustomerKey);
+      if (!cust) {
+        showToast('Please select a customer first');
+        return;
+      }
+
+      const depAmount = Math.max(0, Math.round(Number(document.getElementById('dep-amount-input').value) || 0));
+      const mode = document.getElementById('dep-mode-select').value;
+
+      if (depAmount <= 0) {
+        showToast('Enter a valid deposit amount');
+        return;
+      }
+
+      const prevDue = Number(cust.currentDue || 0);
+      // Signed deduction: preserves extra payment as Advance credit (negative currentDue)
+      cust.currentDue = prevDue - depAmount;
+      cust.lastDeposit = depAmount;
+
+      const now = new Date();
+      const dateDisplay = now.toLocaleDateString('en-GB');
+      const depId = `DEP_${Date.now()}`;
+
+      cust.udharHistory = cust.udharHistory || [];
+      cust.udharHistory.unshift({
+        id: depId,
+        entryType: 'DEPOSIT',
+        date: dateDisplay,
+        timestamp: Date.now(),
+        itemsSummary: `Deposit Received (${mode})`,
+        amount: depAmount,
+        runningBalance: cust.currentDue,
+        operatorName: activeOperator.name
+      });
+
+      const tx = {
+        id: depId,
+        type: 'DEPOSIT',
+        dateIso: getTodayIsoDate(),
+        dateDisplay,
+        timeStr: now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+        timestamp: Date.now(),
+        operatorName: activeOperator.name,
+        operatorRole: activeOperator.role,
+        payMode: mode,
+        totalAmount: 0,
+        cashAmount: mode === 'CASH' ? depAmount : 0,
+        upiAmount: mode === 'UPI' ? depAmount : 0,
+        udharAmount: 0,
+        depositAmount: depAmount,
+        customerMobile: cust.mobile,
+        customerName: cust.name,
+        items: []
+      };
+
+      transactions.unshift(tx);
+      enforceSixtyDayRetention();
+      persistAllState();
+      syncCustomerToCloud(cust);
+      syncTxToCloud(tx);
+
+      selectDepositCustomer(cust.key);
+      refreshAllViews();
+
+      const afterMeta = formatBalanceMeta(cust.currentDue);
+      showToast(`₹${depAmount.toLocaleString('en-IN')} Recorded (${afterMeta.shortTag}) ✓`);
+    }
+
+    // =========================================================================
+    // 7. OWNER ONLY — CUSTOMER KHATA FOLDERS (60-DAY PASSBOOK & SUMMARY)
+    // =========================================================================
+    function renderOwnerCustomers() {
+      if (activeOperator?.role !== 'OWNER') return;
+      const listEl = document.getElementById('owner-customers-list');
+      if (!listEl) return;
+
+      const q = (document.getElementById('khata-folder-search')?.value || '').toLowerCase().trim();
+
+      let totalDueSum = 0;
+      let totalAdvSum = 0;
+      customers.forEach(c => {
+        const bal = Number(c.currentDue || 0);
+        if (bal > 0) totalDueSum += bal;
+        if (bal < 0) totalAdvSum += Math.abs(bal);
+      });
+
+      const dueTotalEl = document.getElementById('khata-total-receivable');
+      const advTotalEl = document.getElementById('khata-total-advance');
+      if (dueTotalEl) dueTotalEl.textContent = `₹${totalDueSum.toLocaleString('en-IN')}`;
+      if (advTotalEl) advTotalEl.textContent = `₹${totalAdvSum.toLocaleString('en-IN')}`;
+
+      const filtered = customers.filter(c =>
+        !q || c.name.toLowerCase().includes(q) || c.mobile.includes(q) || (c.location || '').toLowerCase().includes(q)
+      );
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="p-8 text-center text-xs text-slate-400 bg-white rounded-2xl border border-slate-200">No matching customer folder found.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(c => {
+        const meta = formatBalanceMeta(c.currentDue);
+        const entryCount = (c.udharHistory || []).length;
+        return `
+          <div onclick="openCustomerFolder('${c.key}')" class="cursor-pointer p-4 rounded-2xl border border-slate-200 bg-white hover:border-mdBlue active:scale-[0.99] transition shadow-2xs flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-11 h-11 rounded-2xl bg-navy text-gold font-display text-lg flex items-center justify-center shrink-0">
+                ${(c.name || 'C').slice(0, 2)}
+              </div>
+              <div class="min-w-0">
+                <div class="font-display text-lg uppercase text-slate-900 truncate">${c.name}</div>
+                <div class="text-xs font-semibold text-slate-500 truncate">${c.mobile} • ${c.location || 'LOCAL'} • ${entryCount} entries</div>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full border ${meta.badgeClass}">
+                ${meta.shortTag}
+              </span>
+              <div class="text-[11px] font-bold text-mdBlue mt-1">Open Folder →</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openCustomerFolder(customerKey) {
+      const cust = customers.find(c => c.key === customerKey);
+      if (!cust) return;
+      activeFolderCustomerKey = customerKey;
+
+      document.getElementById('khata-directory-view').classList.add('hidden');
+      document.getElementById('khata-folder-detail-view').classList.remove('hidden');
+
+      const meta = formatBalanceMeta(cust.currentDue);
+      document.getElementById('folder-cust-name').textContent = cust.name;
+      document.getElementById('folder-cust-meta').textContent = `${cust.mobile} • ${cust.location || 'LOCAL'}`;
+      document.getElementById('folder-balance-label').textContent = meta.label;
+      const balEl = document.getElementById('folder-balance-amount');
+      balEl.textContent = meta.formatted;
+      balEl.className = `font-display text-3xl ${meta.status === 'ADVANCE' ? 'text-emerald-400' : meta.status === 'DUE' ? 'text-rose-400' : 'text-white'}`;
+
+      const entries = cust.udharHistory || [];
+      let totalBilled60d = 0;
+      let totalPaid60d = 0;
+      entries.forEach(e => {
+        if (e.entryType === 'DEPOSIT') totalPaid60d += Number(e.amount || 0);
+        else totalBilled60d += Number(e.amount || 0);
+      });
+
+      document.getElementById('folder-stat-billed').textContent = `₹${totalBilled60d.toLocaleString('en-IN')}`;
+      document.getElementById('folder-stat-paid').textContent = `₹${totalPaid60d.toLocaleString('en-IN')}`;
+      document.getElementById('folder-stat-entries').textContent = String(entries.length);
+
+      document.getElementById('folder-edit-rates-btn').onclick = () => openCustomerModal(cust.key);
+      document.getElementById('folder-record-deposit-btn').onclick = () => {
+        switchTab('deposit');
+        selectDepositCustomer(cust.key);
+      };
+      document.getElementById('folder-share-bill-btn').onclick = () => openCustomerStatementImage(cust.key);
+
+      const passbookEl = document.getElementById('folder-passbook-list');
+      if (entries.length === 0) {
+        passbookEl.innerHTML = `<div class="p-8 text-center text-xs text-slate-400">No ledger transactions recorded in the last 60 days.</div>`;
+        return;
+      }
+
+      passbookEl.innerHTML = entries.map(e => {
+        const isDep = e.entryType === 'DEPOSIT';
+        const runMeta = typeof e.runningBalance === 'number' ? formatBalanceMeta(e.runningBalance) : null;
+        return `
+          <div class="p-3.5 flex items-start justify-between gap-2.5">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-xs font-extrabold text-slate-800">${e.date}</span>
+                <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${isDep ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                  ${isDep ? 'Deposit' : 'Credit Bill'}
+                </span>
+                ${e.operatorName ? `<span class="text-[10px] font-semibold text-slate-400">by ${e.operatorName}</span>` : ''}
+              </div>
+              <p class="text-xs text-slate-700 font-medium mt-1 leading-relaxed">${e.itemsSummary}</p>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="font-display text-base ${isDep ? 'text-emerald-600' : 'text-rose-600'}">
+                ${isDep ? '-' : '+'}₹${Number(e.amount || 0).toLocaleString('en-IN')}
+              </div>
+              ${runMeta ? `<div class="text-[10px] font-bold ${runMeta.textClass} mt-0.5">Bal: ${runMeta.shortTag}</div>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function closeCustomerFolder() {
+      activeFolderCustomerKey = null;
+      document.getElementById('khata-folder-detail-view').classList.add('hidden');
+      document.getElementById('khata-directory-view').classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 8. OWNER ONLY — EXECUTIVE DASHBOARD & REPORTS
+    // =========================================================================
+    function setReportMode(mode) {
+      reportMode = mode;
+      const todayBtn = document.getElementById('report-mode-today');
+      const customBtn = document.getElementById('report-mode-custom');
+      const filterBox = document.getElementById('custom-date-filter-box');
+
+      if (mode === 'TODAY') {
+        todayBtn.classList.add('bg-navy', 'text-white');
+        customBtn.classList.remove('bg-navy', 'text-white');
+        filterBox.classList.add('hidden');
+      } else {
+        customBtn.classList.add('bg-navy', 'text-white');
+        todayBtn.classList.remove('bg-navy', 'text-white');
+        filterBox.classList.remove('hidden');
+
+        const todayIso = getTodayIsoDate();
+        const firstOfMonth = `${todayIso.slice(0, 8)}01`;
+        if (!document.getElementById('report-from-date').value) {
+          document.getElementById('report-from-date').value = firstOfMonth;
+        }
+        if (!document.getElementById('report-to-date').value) {
+          document.getElementById('report-to-date').value = todayIso;
+        }
+      }
+      renderOwnerHisab();
+    }
+
+    function renderOwnerHisab() {
+      if (activeOperator?.role !== 'OWNER') return;
+
+      const todayIso = getTodayIsoDate();
+      let filteredTxs = [];
+
+      if (reportMode === 'TODAY') {
+        filteredTxs = transactions.filter(t => t.dateIso === todayIso);
+        document.getElementById('hisab-period-badge').textContent = `TODAY • ${new Date().toLocaleDateString('en-GB')}`;
+      } else {
+        const fromDate = document.getElementById('report-from-date').value || '2000-01-01';
+        const toDate = document.getElementById('report-to-date').value || '2099-12-31';
+        filteredTxs = transactions.filter(t => t.dateIso >= fromDate && t.dateIso <= toDate);
+        document.getElementById('hisab-period-badge').textContent = `${fromDate} TO ${toDate}`;
+      }
+
+      let totalSale = 0;
+      let totalCash = 0;
+      let totalUpi = 0;
+      let totalUdhar = 0;
+      let totalDeposits = 0;
+
+      filteredTxs.forEach(t => {
+        totalSale += Number(t.totalAmount || 0);
+        totalCash += Number(t.cashAmount || 0);
+        totalUpi += Number(t.upiAmount || 0);
+        totalUdhar += Number(t.udharAmount || 0);
+        totalDeposits += Number(t.depositAmount || 0);
+      });
+
+      const netCollected = totalCash + totalUpi;
+
+      document.getElementById('stat-total-sale').textContent = `₹${totalSale.toLocaleString('en-IN')}`;
+      document.getElementById('stat-net-collected').textContent = `₹${netCollected.toLocaleString('en-IN')}`;
+      document.getElementById('stat-total-cash').textContent = `₹${totalCash.toLocaleString('en-IN')}`;
+      document.getElementById('stat-total-upi').textContent = `₹${totalUpi.toLocaleString('en-IN')}`;
+      document.getElementById('stat-total-udhar').textContent = `₹${totalUdhar.toLocaleString('en-IN')}`;
+      document.getElementById('stat-total-deposits').textContent = `₹${totalDeposits.toLocaleString('en-IN')}`;
+      document.getElementById('hisab-tx-count').textContent = `${filteredTxs.length} Entries`;
+
+      const listEl = document.getElementById('hisab-transactions-list');
+      if (filteredTxs.length === 0) {
+        listEl.innerHTML = `<div class="p-8 text-center text-xs text-slate-400">No invoices or deposits recorded for this period.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filteredTxs.map(t => {
+        const isDeposit = t.type === 'DEPOSIT';
+        const amountDisplay = isDeposit ? `+₹${Number(t.depositAmount || 0).toLocaleString('en-IN')}` : `₹${Number(t.totalAmount || 0).toLocaleString('en-IN')}`;
+        const itemsNote = (t.items && t.items.length > 0)
+          ? `<div class="text-[11px] text-rose-700 font-medium mt-0.5">Credit Items: ${t.items.map(i => `${i.name} × ${i.qty}`).join(', ')}</div>`
+          : '';
+
+        return `
+          <div class="p-3.5 flex items-center justify-between gap-2 hover:bg-slate-50 transition">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="font-display text-sm uppercase text-slate-900">${t.customerName}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isDeposit ? 'bg-emerald-100 text-emerald-800' : t.payMode === 'UDHAR' ? 'bg-rose-100 text-rose-800' : 'bg-slate-100 text-slate-700'}">${isDeposit ? `DEPOSIT • ${t.payMode}` : t.payMode}</span>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200">${t.operatorName}</span>
+              </div>
+              <div class="text-[11px] text-slate-400 mt-0.5">${t.invoiceNo ? `${t.invoiceNo} • ` : ''}${t.dateIso} • ${t.timeStr} ${t.customerMobile ? `• ${t.customerMobile}` : ''}</div>
+              ${itemsNote}
+            </div>
+            <div class="text-right shrink-0 flex flex-col items-end gap-1">
+              <div class="font-display text-base ${isDeposit ? 'text-emerald-600' : t.payMode === 'UDHAR' ? 'text-rose-600' : 'text-slate-900'}">
+                ${amountDisplay}
+              </div>
+              ${!isDeposit ? `<button onclick="openTxBillImage('${t.id}')" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-sky-50 text-mdBlue border border-sky-200 hover:bg-mdBlue hover:text-white transition">Bill Image</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openTxBillImage(txId) {
+      const tx = transactions.find(t => t.id === txId);
+      if (!tx) return;
+      const itemsList = (tx.receiptItems && tx.receiptItems.length > 0) ? tx.receiptItems : (tx.items || []);
+      generateAndShowDigitalBillImage({
+        invoiceNo: tx.invoiceNo || tx.id,
+        dateDisplay: tx.dateDisplay || tx.dateIso,
+        timeStr: tx.timeStr || '',
+        customerName: tx.customerName,
+        customerMobile: tx.customerMobile || '',
+        customerLocation: tx.customerLocation || '',
+        payMode: tx.payMode,
+        items: itemsList,
+        todayBillTotal: Number(tx.totalAmount || 0),
+        previousDue: Number(tx.previousDueSnapshot || 0),
+        depositPaid: 0,
+        grandTotal: tx.payMode === 'UDHAR' ? Number(tx.currentDueSnapshot || tx.totalAmount) : Number(tx.totalAmount || 0)
+      });
+    }
+
+    // =========================================================================
+    // 9. SELF-CONTAINED DIGITAL BILL IMAGE GENERATOR & WHATSAPP SHARE
+    // =========================================================================
+    function openCustomerStatementImage(customerKey) {
+      const cust = customers.find(c => c.key === customerKey);
+      if (!cust) return;
+
+      const todayDisplay = new Date().toLocaleDateString('en-GB');
+      const todayIso = getTodayIsoDate();
+
+      const todayCustomerSales = transactions.filter(t =>
+        t.type === 'SALE' && t.dateIso === todayIso && t.customerMobile === cust.mobile
+      );
+
+      const aggByVariant = {};
+      todayCustomerSales.forEach(sale => {
+        const list = (sale.receiptItems && sale.receiptItems.length > 0) ? sale.receiptItems : (sale.items || []);
+        list.forEach(it => {
+          if (!aggByVariant[it.variantId]) {
+            aggByVariant[it.variantId] = { crateQty: 0, looseQty: 0, amount: 0 };
+          }
+          aggByVariant[it.variantId].crateQty += Number(it.crateQty || 0);
+          aggByVariant[it.variantId].looseQty += Number(it.looseQty || 0);
+          aggByVariant[it.variantId].amount += Number(it.amount || 0);
+        });
+      });
+
+      const billItems = [];
+      let todayTotal = 0;
+
+      EXCEL_VARIANTS.forEach(v => {
+        const entry = aggByVariant[v.id];
+        if (entry && (entry.crateQty > 0 || entry.looseQty > 0)) {
+          const rates = getRatesForCustomer(v.id, cust.key);
+          const amount = entry.amount > 0
+            ? entry.amount
+            : Math.round((entry.crateQty * rates.crateRate) + (entry.looseQty * rates.looseRate));
+          todayTotal += amount;
+          const qtyStr = [
+            entry.crateQty > 0 ? `${entry.crateQty}C` : '',
+            entry.looseQty > 0 ? `${entry.looseQty}P` : ''
+          ].filter(Boolean).join('+');
+          const rateStr = [
+            entry.crateQty > 0 ? `${rates.crateRate}/C` : '',
+            entry.looseQty > 0 ? `${rates.looseRate}/P` : ''
+          ].filter(Boolean).join(' | ');
+          billItems.push({ name: v.name, qty: qtyStr, rate: rateStr, amount });
+        }
+      });
+
+      const lastDeposit = Number(cust.lastDeposit || 0);
+      const currentSigned = Number(cust.currentDue || 0);
+      const previousSigned = currentSigned + lastDeposit - todayTotal;
+
+      generateAndShowDigitalBillImage({
+        invoiceNo: `BILL-${todayIso.replace(/-/g, '')}`,
+        dateDisplay: todayDisplay,
+        timeStr: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+        customerName: cust.name,
+        customerMobile: cust.mobile,
+        customerLocation: cust.location || 'LOCAL',
+        payMode: 'KHATA STATEMENT',
+        items: billItems,
+        todayBillTotal: todayTotal,
+        previousDue: previousSigned,
+        depositPaid: lastDeposit,
+        grandTotal: currentSigned
+      });
+    }
+
+    function generateAndShowDigitalBillImage(billData) {
+      const items = billData.items || [];
+      const rowHeight = 42;
+      const baseHeight = 520;
+      const canvasWidth = 760;
+      const canvasHeight = baseHeight + Math.max(1, items.length) * rowHeight;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = canvasWidth;
+      canvas.height = canvasHeight;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+
+      ctx.strokeStyle = '#0B192C';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(16, 16, canvasWidth - 32, canvasHeight - 32);
+
+      ctx.fillStyle = '#0B192C';
+      ctx.fillRect(16, 16, canvasWidth - 32, 118);
+
+      ctx.fillStyle = '#F59E0B';
+      ctx.font = 'bold 16px sans-serif';
+      ctx.fillText('AUTHORIZED MOTHER DAIRY PRODUCTS AGENCY', 42, 50);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 36px sans-serif';
+      ctx.fillText('SHARMA DOODH DAIRY', 42, 92);
+
+      ctx.fillStyle = '#CBD5E1';
+      ctx.font = '600 16px sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(`INVOICE: ${billData.invoiceNo}`, canvasWidth - 42, 54);
+      ctx.fillText(`DATE: ${billData.dateDisplay}`, canvasWidth - 42, 82);
+      if (billData.timeStr) ctx.fillText(`TIME: ${billData.timeStr}`, canvasWidth - 42, 108);
+      ctx.textAlign = 'left';
+
+      ctx.fillStyle = '#F8FAFC';
+      ctx.fillRect(36, 152, canvasWidth - 72, 104);
+      ctx.strokeStyle = '#CBD5E1';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(36, 152, canvasWidth - 72, 104);
+
+      ctx.fillStyle = '#64748B';
+      ctx.font = 'bold 14px sans-serif';
+      ctx.fillText('BILLED TO', 54, 178);
+
+      ctx.fillStyle = '#0F172A';
+      ctx.font = 'bold 24px sans-serif';
+      ctx.fillText(billData.customerName || 'WALK-IN CUSTOMER', 54, 210);
+
+      ctx.fillStyle = '#334155';
+      ctx.font = '600 16px sans-serif';
+      const metaSub = [
+        billData.customerMobile ? `Mobile: ${billData.customerMobile}` : '',
+        billData.customerLocation ? `Location: ${billData.customerLocation}` : '',
+        `Mode: ${billData.payMode}`
+      ].filter(Boolean).join('   |   ');
+      ctx.fillText(metaSub, 54, 238);
+
+      let y = 278;
+      ctx.fillStyle = '#0066B3';
+      ctx.fillRect(36, y, canvasWidth - 72, 42);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 16px sans-serif';
+      ctx.fillText('PRODUCT / VARIANT', 52, y + 27);
+      ctx.textAlign = 'center';
+      ctx.fillText('QTY', 450, y + 27);
+      ctx.fillText('RATE', 560, y + 27);
+      ctx.textAlign = 'right';
+      ctx.fillText('AMOUNT', canvasWidth - 52, y + 27);
+      ctx.textAlign = 'left';
+
+      y += 42;
+
+      if (items.length === 0) {
+        ctx.fillStyle = '#F8FAFC';
+        ctx.fillRect(36, y, canvasWidth - 72, rowHeight);
+        ctx.fillStyle = '#64748B';
+        ctx.font = '600 16px sans-serif';
+        ctx.fillText('Account Balance Statement (No New Items Billed Today)', 52, y + 27);
+        y += rowHeight;
+      } else {
+        items.forEach((it, idx) => {
+          ctx.fillStyle = idx % 2 === 0 ? '#FFFFFF' : '#F8FAFC';
+          ctx.fillRect(36, y, canvasWidth - 72, rowHeight);
+          ctx.strokeStyle = '#E2E8F0';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(36, y, canvasWidth - 72, rowHeight);
+
+          ctx.fillStyle = '#0F172A';
+          ctx.font = 'bold 17px sans-serif';
+          ctx.fillText(it.name, 52, y + 27);
+
+          ctx.font = '600 16px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(String(it.qty), 445, y + 27);
+          ctx.fillText(String(it.rate).startsWith('₹') ? String(it.rate) : `₹${it.rate}`, 560, y + 27);
+
+          ctx.textAlign = 'right';
+          ctx.font = 'bold 17px sans-serif';
+          ctx.fillText(`₹${Number(it.amount).toLocaleString('en-IN')}`, canvasWidth - 52, y + 27);
+          ctx.textAlign = 'left';
+
+          y += rowHeight;
+        });
+      }
+
+      y += 16;
+      const prevSigned = Number(billData.previousDue || 0);
+      const prevLabel = prevSigned < 0 ? 'Less: Previous Advance' : 'Previous Balance';
+      const prevValText = prevSigned < 0
+        ? `-₹${Math.abs(prevSigned).toLocaleString('en-IN')} Adv`
+        : `₹${prevSigned.toLocaleString('en-IN')}`;
+
+      const summaryRows = [
+        { label: "Today's Bill Total", val: `₹${Number(billData.todayBillTotal || 0).toLocaleString('en-IN')}` },
+        { label: prevLabel, val: prevValText },
+        { label: 'Deposit Received', val: `₹${Number(billData.depositPaid || 0).toLocaleString('en-IN')}` }
+      ];
+
+      summaryRows.forEach(r => {
+        ctx.fillStyle = '#F1F5F9';
+        ctx.fillRect(36, y, canvasWidth - 72, 36);
+        ctx.fillStyle = '#334155';
+        ctx.font = 'bold 16px sans-serif';
+        ctx.fillText(r.label, 52, y + 24);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#0F172A';
+        ctx.fillText(r.val, canvasWidth - 52, y + 24);
+        ctx.textAlign = 'left';
+        y += 40;
+      });
+
+      const finalSigned = Number(billData.grandTotal || 0);
+      const isAdvance = finalSigned < 0;
+      ctx.fillStyle = isAdvance ? '#15803D' : '#B91C1C';
+      ctx.fillRect(36, y, canvasWidth - 72, 52);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 22px sans-serif';
+      ctx.fillText(isAdvance ? 'ADVANCE CREDIT BALANCE' : 'GRAND TOTAL', 52, y + 34);
+      ctx.textAlign = 'right';
+      ctx.font = 'bold 26px sans-serif';
+      ctx.fillText(
+        isAdvance ? `₹${Math.abs(finalSigned).toLocaleString('en-IN')} ADV` : `₹${finalSigned.toLocaleString('en-IN')}`,
+        canvasWidth - 52,
+        y + 35
+      );
+      ctx.textAlign = 'left';
+
+      y += 76;
+      ctx.fillStyle = '#0F172A';
+      ctx.font = 'bold 17px sans-serif';
+      ctx.fillText('PROPRIETOR: SUNIL SHARMA', 36, y);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#64748B';
+      ctx.font = '600 15px sans-serif';
+      ctx.fillText('Thank you for your business!', canvasWidth - 36, y);
+      ctx.textAlign = 'left';
+
+      activeBillPngDataUrl = canvas.toDataURL('image/png');
+      activeBillFilename = `Sharma_Dairy_${(billData.customerName || 'Bill').replace(/\s+/g, '_')}_${billData.invoiceNo}.png`;
+      activeBillCustomerMobile = billData.customerMobile || '';
+      activeBillFallbackText = `*SHARMA DOODH DAIRY*\nInvoice: ${billData.invoiceNo} (${billData.dateDisplay})\nCustomer: ${billData.customerName}\n${isAdvance ? 'Advance Credit' : 'Grand Total'}: *₹${Math.abs(finalSigned).toLocaleString('en-IN')}*\nProprietor: Sunil Sharma`;
+
+      document.getElementById('generated-bill-preview-img').src = activeBillPngDataUrl;
+      const modal = document.getElementById('bill-image-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeBillImageModal() {
+      const modal = document.getElementById('bill-image-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function downloadGeneratedBillPng() {
+      if (!activeBillPngDataUrl) return;
+      const a = document.createElement('a');
+      a.href = activeBillPngDataUrl;
+      a.download = activeBillFilename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast('Bill Image Saved to Gallery ✓');
+    }
+
+    async function shareGeneratedBillOnWhatsApp() {
+      if (!activeBillPngDataUrl) return;
+      try {
+        const res = await fetch(activeBillPngDataUrl);
+        const blob = await res.blob();
+        const file = new File([blob], activeBillFilename, { type: 'image/png' });
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: 'Sharma Doodh Dairy Invoice',
+            text: activeBillFallbackText
+          });
+          return;
+        }
+      } catch (e) {}
+
+      downloadGeneratedBillPng();
+      const target = activeBillCustomerMobile ? `91${activeBillCustomerMobile}` : '';
+      window.open(`https://wa.me/${target}?text=${encodeURIComponent(activeBillFallbackText)}`, '_blank');
+    }
+
+    // =========================================================================
+    // 10. CUSTOMER RATE MODAL & SETTINGS (INCLUDING STANDARD RATE LIST SUB-TAB)
+    // =========================================================================
+    function switchSettingsSubtab(subtab) {
+      const genBtn = document.getElementById('settings-subtab-general');
+      const rateBtn = document.getElementById('settings-subtab-rates');
+      const genPanel = document.getElementById('settings-panel-GENERAL');
+      const ratePanel = document.getElementById('settings-panel-RATES');
+
+      if (subtab === 'RATES') {
+        rateBtn.classList.add('bg-navy', 'text-white');
+        rateBtn.classList.remove('text-slate-700');
+        genBtn.classList.remove('bg-navy', 'text-white');
+        genBtn.classList.add('text-slate-700');
+        genPanel.classList.add('hidden');
+        ratePanel.classList.remove('hidden');
+        renderSettingsRateEditor();
+      } else {
+        genBtn.classList.add('bg-navy', 'text-white');
+        genBtn.classList.remove('text-slate-700');
+        rateBtn.classList.remove('bg-navy', 'text-white');
+        rateBtn.classList.add('text-slate-700');
+        ratePanel.classList.add('hidden');
+        genPanel.classList.remove('hidden');
+      }
+    }
+
+    function renderSettingsRateEditor() {
+      const listEl = document.getElementById('settings-rates-list');
+      if (!listEl) return;
+      const q = (document.getElementById('settings-rate-search')?.value || '').toLowerCase().trim();
+
+      const filtered = EXCEL_VARIANTS.filter(v =>
+        !q || v.name.toLowerCase().includes(q) || v.crateUnit.toLowerCase().includes(q) || v.looseUnit.toLowerCase().includes(q)
+      );
+
+      listEl.innerHTML = filtered.map(v => `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-display text-sm uppercase text-slate-900">${v.name}</span>
+            <span class="text-[10px] font-bold uppercase text-slate-400">${v.packsPerCrate} Pkts / Crate</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="flex items-center justify-between gap-1 bg-amber-50 px-2.5 py-1.5 rounded-lg border border-amber-200">
+              <span class="text-[10px] font-bold uppercase text-amber-900">Crate ₹</span>
+              <input
+                type="number"
+                inputmode="decimal"
+                data-std-crate-id="${v.id}"
+                value="${v.defaultCrateRate}"
+                class="w-16 bg-white px-2 py-1 rounded border border-amber-300 font-display text-sm text-right text-amber-950"
+              />
+            </div>
+            <div class="flex items-center justify-between gap-1 bg-sky-50 px-2.5 py-1.5 rounded-lg border border-sky-200">
+              <span class="text-[10px] font-bold uppercase text-mdBlue">Loose ₹</span>
+              <input
+                type="number"
+                inputmode="decimal"
+                data-std-loose-id="${v.id}"
+                value="${v.defaultLooseRate}"
+                class="w-16 bg-white px-2 py-1 rounded border border-sky-300 font-display text-sm text-right text-slate-900"
+              />
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function saveStandardProductRates() {
+      const rateMap = {};
+      EXCEL_VARIANTS.forEach(v => {
+        rateMap[v.id] = { crateRate: v.defaultCrateRate, looseRate: v.defaultLooseRate };
+      });
+
+      document.querySelectorAll('[data-std-crate-id]').forEach(inp => {
+        const id = inp.dataset.stdCrateId;
+        const val = Math.max(0, Number(inp.value) || 0);
+        const v = EXCEL_VARIANTS.find(x => x.id === id);
+        if (v && val > 0) {
+          v.defaultCrateRate = val;
+          rateMap[id].crateRate = val;
+        }
+      });
+
+      document.querySelectorAll('[data-std-loose-id]').forEach(inp => {
+        const id = inp.dataset.stdLooseId;
+        const val = Math.max(0, Number(inp.value) || 0);
+        const v = EXCEL_VARIANTS.find(x => x.id === id);
+        if (v && val > 0) {
+          v.defaultLooseRate = val;
+          rateMap[id].looseRate = val;
+        }
+      });
+
+      try {
+        localStorage.setItem(STORAGE_KEYS.STANDARD_RATES, JSON.stringify(rateMap));
+      } catch (e) {}
+
+      refreshAllViews();
+      showToast('Standard Crate & Loose Rates Saved ✓');
+    }
+
+    function openCustomerModal(customerKey = null) {
+      const cust = customerKey ? customers.find(c => c.key === customerKey) : null;
+      document.getElementById('cust-form-mobile').value = cust ? cust.mobile : '';
+      document.getElementById('cust-form-name').value = cust ? cust.name : '';
+      document.getElementById('cust-form-location').value = cust ? (cust.location || '') : '';
+      document.getElementById('cust-form-due').value = cust ? (cust.currentDue || 0) : 0;
+
+      const ratesContainer = document.getElementById('cust-form-rates-list');
+      ratesContainer.innerHTML = EXCEL_VARIANTS.map(v => {
+        const activeRates = cust ? getRatesForCustomer(v.id, cust.key) : { crateRate: v.defaultCrateRate, looseRate: v.defaultLooseRate };
+        return `
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <div class="text-xs font-bold text-slate-800">${v.name}</div>
+            <div class="grid grid-cols-2 gap-2">
+              <div class="flex items-center justify-between gap-1 bg-amber-50 px-2 py-1 rounded-lg border border-amber-200">
+                <span class="text-[10px] font-bold uppercase text-amber-900">Crate ₹</span>
+                <input
+                  type="number"
+                  inputmode="decimal"
+                  data-cust-crate-id="${v.id}"
+                  value="${activeRates.crateRate}"
+                  class="w-16 px-2 py-0.5 rounded border border-amber-300 bg-white font-display text-sm text-right text-amber-950"
+                />
+              </div>
+              <div class="flex items-center justify-between gap-1 bg-sky-50 px-2 py-1 rounded-lg border border-sky-200">
+                <span class="text-[10px] font-bold uppercase text-mdBlue">Loose ₹</span>
+                <input
+                  type="number"
+                  inputmode="decimal"
+                  data-cust-loose-id="${v.id}"
+                  value="${activeRates.looseRate}"
+                  class="w-16 px-2 py-0.5 rounded border border-sky-300 bg-white font-display text-sm text-right text-mdBlue"
+                />
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const modal = document.getElementById('customer-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeCustomerModal() {
+      const modal = document.getElementById('customer-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveCustomerProfile() {
+      const mobile = document.getElementById('cust-form-mobile').value.replace(/\D/g, '');
+      const name = document.getElementById('cust-form-name').value.trim().toUpperCase();
+      const location = document.getElementById('cust-form-location').value.trim().toUpperCase() || 'LOCAL';
+      const signedBalance = Math.round(Number(document.getElementById('cust-form-due').value) || 0);
+
+      if (!/^[6-9]\d{9}$/.test(mobile) || name.length < 2) {
+        showToast('Enter valid 10-digit mobile & name');
+        return;
+      }
+
+      const customRates = {};
+      EXCEL_VARIANTS.forEach(v => {
+        customRates[v.id] = { crateRate: v.defaultCrateRate, looseRate: v.defaultLooseRate };
+      });
+      document.querySelectorAll('[data-cust-crate-id]').forEach(inp => {
+        const id = inp.dataset.custCrateId;
+        if (customRates[id]) customRates[id].crateRate = Math.max(0, Number(inp.value) || 0);
+      });
+      document.querySelectorAll('[data-cust-loose-id]').forEach(inp => {
+        const id = inp.dataset.custLooseId;
+        if (customRates[id]) customRates[id].looseRate = Math.max(0, Number(inp.value) || 0);
+      });
+
+      const key = `${mobile}_${name}`;
+      let existing = customers.find(c => c.key === key || c.mobile === mobile);
+      if (existing) {
+        existing.key = key;
+        existing.mobile = mobile;
+        existing.name = name;
+        existing.location = location;
+        existing.currentDue = signedBalance;
+        existing.customRates = customRates;
+      } else {
+        existing = {
+          key, mobile, name, location,
+          currentDue: signedBalance,
+          lastDeposit: 0,
+          customRates,
+          udharHistory: []
+        };
+        customers.unshift(existing);
+      }
+
+      persistAllState();
+      syncCustomerToCloud(existing);
+      closeCustomerModal();
+      refreshAllViews();
+      showToast(`Saved ${name}'s Khata Folder ✓`);
+    }
+
+    function populateSettingsForm() {
+      document.getElementById('firebase-config-input').value = settings.firebaseConfig || '';
+      document.getElementById('setting-owner-pin').value = settings.ownerPin;
+      document.getElementById('setting-partner-pin').value = settings.partnerPin;
+      document.getElementById('setting-upi-id').value = settings.upiId;
+      document.getElementById('setting-upi-name').value = settings.upiName || 'Sharma Doodh Dairy';
+    }
+
+    function saveFirebaseConfig() {
+      const raw = document.getElementById('firebase-config-input').value.trim();
+      settings.firebaseConfig = raw;
+      persistAllState();
+      if (raw) {
+        initFirebaseSync(raw);
+        showToast('Firebase Config Saved & Connected!');
+      } else {
+        showToast('Cleared Cloud Config (Local Mode)');
+      }
+    }
+
+    function saveSecuritySettings() {
+      const oPin = document.getElementById('setting-owner-pin').value.replace(/\D/g, '');
+      const pPin = document.getElementById('setting-partner-pin').value.replace(/\D/g, '');
+      const upi = document.getElementById('setting-upi-id').value.trim();
+      const upiName = document.getElementById('setting-upi-name').value.trim();
+
+      if (oPin.length !== 4 || pPin.length !== 4 || oPin === pPin) {
+        showToast('Enter two different 4-digit PINs');
+        return;
+      }
+      settings.ownerPin = oPin;
+      settings.partnerPin = pPin;
+      if (upi) settings.upiId = upi;
+      if (upiName) settings.upiName = upiName;
+      persistAllState();
+      showToast('UPI & Security Settings Updated ✓');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('app-toast');
+      document.getElementById('app-toast-text').textContent = msg;
+      toast.classList.remove('opacity-0');
+      clearTimeout(window.__appToastTimer);
+      window.__appToastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0');
+      }, 2400);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadAppState();
+      document.getElementById('login-pin-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') handleLogin();
+      });
+    });
+  </script>
+</body>
+</html>
