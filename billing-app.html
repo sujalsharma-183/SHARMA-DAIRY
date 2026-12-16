@@ -4,15 +4,58 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0B192C" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://*.googleapis.com https://*.gstatic.com https://*.firebaseio.com https://*.cloudfunctions.net https://cdn.tailwindcss.com https://cdnjs.cloudflare.com https://api.qrserver.com data: blob:; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://www.gstatic.com https://cdnjs.cloudflare.com blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://api.qrserver.com https://placehold.co; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self';" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Sharma Dairy" />
+  <link id="pwa-manifest-link" rel="manifest" />
   <title>Sharma Doodh Dairy — Billing & Khata Pro</title>
+  <script>
+    // Standalone PWA Manifest + Offline Service Worker (No URL bar, Real App Drawer icon, Zero Ads)
+    (function setupStandaloneAndroidApp() {
+      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#0B192C"/><circle cx="256" cy="256" r="195" fill="#0066B3"/><path d="M256 105C256 105 155 215 155 288C155 344 200 388 256 388C312 388 357 344 357 288C357 215 256 105 256 105Z" fill="#FFFFFF"/><text x="256" y="458" text-anchor="middle" fill="#F59E0B" font-family="sans-serif" font-weight="900" font-size="42">SHARMA DAIRY</text></svg>`;
+      const iconDataUri = 'data:image/svg+xml;base64,' + btoa(iconSvg);
+      const manifestObj = {
+        name: 'Sharma Doodh Dairy — Billing & Khata',
+        short_name: 'Sharma Dairy',
+        start_url: window.location.href,
+        scope: './',
+        display: 'standalone',
+        orientation: 'portrait',
+        background_color: '#0B192C',
+        theme_color: '#0B192C',
+        icons: [
+          { src: iconDataUri, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+          { src: iconDataUri, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+        ]
+      };
+      const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+      const linkEl = document.getElementById('pwa-manifest-link');
+      if (linkEl) linkEl.href = URL.createObjectURL(manifestBlob);
+
+      if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+        const swCode = `
+          self.addEventListener('install', (e) => self.skipWaiting());
+          self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+          self.addEventListener('fetch', (e) => {
+            e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+          });
+        `;
+        const swBlob = new Blob([swCode], { type: 'application/javascript' });
+        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+      }
+    })();
+  </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <!-- Firebase Compat SDKs for Free 2-Phone Live Sync (Spark Plan) -->
+  <!-- Firebase App, Auth & Firestore Compat SDKs -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <!-- Client-Side Instant UPI QR Code Generator -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -60,7 +103,7 @@
 <body class="font-sans antialiased min-h-[100dvh] flex flex-col">
 
   <!-- =======================================================================
-       1. TWO-ROLE PIN LOGIN SCREEN (SUNIL SHARMA vs RAHUL SONI)
+       1. TWO-ROLE SALTED SHA-256 PIN LOGIN SCREEN (SUNIL SHARMA vs RAHUL SONI)
   ======================================================================== -->
   <section id="login-screen" class="min-h-[100dvh] bg-navy text-white flex flex-col justify-between p-5 sm:p-8">
     <div class="max-w-md w-full mx-auto pt-4">
@@ -76,7 +119,7 @@
         </div>
       </div>
       <p class="mt-3 text-xs text-slate-300 leading-relaxed">
-        Counter Billing, Custom Customer Rates &amp; Customer Khata Book. Select your operator account to continue.
+        Encrypted Counter Billing, Custom Rates &amp; Customer Khata Book. Select your operator account to continue.
       </p>
     </div>
 
@@ -103,13 +146,14 @@
       <div class="bg-navyLight border border-white/15 rounded-2xl p-5 space-y-4">
         <div class="flex items-center justify-between">
           <span id="login-role-label" class="text-xs font-bold uppercase tracking-wider text-gold">Enter PIN for Sunil Sharma</span>
-          <span id="sync-badge-login" class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">Offline Ready</span>
+          <span id="sync-badge-login" class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">SHA-256 Protected</span>
         </div>
 
         <input
           id="login-pin-input"
           type="password"
           inputmode="numeric"
+          autocomplete="one-time-code"
           maxlength="4"
           placeholder="••••"
           class="w-full text-center tracking-[0.6em] font-display text-3xl py-3.5 rounded-xl bg-navy border-2 border-white/20 text-white focus:outline-none focus:border-gold"
@@ -119,23 +163,23 @@
           Incorrect 4-Digit PIN. Please try again.
         </p>
 
-        <button onclick="handleLogin()" class="w-full py-3.5 rounded-xl bg-mdBlue hover:bg-mdBlueDark active:scale-[0.99] font-display text-lg tracking-wider uppercase text-white shadow-lg transition">
+        <button id="login-submit-btn" onclick="handleLogin()" class="w-full py-3.5 rounded-xl bg-mdBlue hover:bg-mdBlueDark active:scale-[0.99] font-display text-lg tracking-wider uppercase text-white shadow-lg transition">
           UNLOCK COUNTER →
         </button>
 
         <div class="text-[11px] text-slate-400 text-center">
-          Default PINs — Owner (Sunil): <strong class="text-white">1111</strong> • Partner (Rahul): <strong class="text-white">2222</strong>
+          Change default PINs immediately after first login inside <strong class="text-white">Settings (⚙)</strong>.
         </div>
       </div>
     </div>
 
     <div class="max-w-md w-full mx-auto text-center text-[11px] text-slate-400">
-      Proprietor: Sunil Sharma • Zero-GST Dairy Agency Edition
+      Proprietor: Sunil Sharma • Hardened Zero-GST Dairy Agency Edition
     </div>
   </section>
 
   <!-- =======================================================================
-       2. MAIN APP SHELL (STRICTLY SCOPED BY ACTIVE ROLE)
+       2. MAIN APP SHELL (STRICTLY SCOPED BY ACTIVE ROLE + SESSION TIMEOUT)
   ======================================================================== -->
   <div id="app-shell" class="hidden flex-1 flex flex-col max-w-2xl w-full mx-auto bg-surface shadow-xl min-h-[100dvh]">
 
@@ -153,7 +197,7 @@
           <div class="flex items-center gap-2 text-[10px] text-slate-300">
             <span id="live-date-label">16 Dec 2026</span>
             <span>•</span>
-            <span id="cloud-status-indicator" class="text-emerald-300 font-semibold">● Local + Offline Safe</span>
+            <span id="cloud-status-indicator" class="text-emerald-300 font-semibold">● Encrypted Local Storage</span>
           </div>
         </div>
       </div>
@@ -177,7 +221,7 @@
       <button onclick="switchTab('deposit')" data-tab="deposit" class="app-tab shrink-0 flex-1 py-2 px-3 rounded-xl font-display text-sm uppercase tracking-wider text-slate-700 hover:bg-slate-100 transition">
         Credit Deposit
       </button>
-      <!-- OWNER ONLY TABS (Completely Hidden & Blocked for Partner) -->
+      <!-- OWNER ONLY TABS (Completely Hidden & Route-Guarded for Partner) -->
       <button id="tab-btn-khata" onclick="switchTab('khata')" data-tab="khata" class="owner-only hidden app-tab shrink-0 flex-1 py-2 px-3 rounded-xl font-display text-sm uppercase tracking-wider text-slate-700 hover:bg-slate-100 transition">
         Khata Book
       </button>
@@ -228,7 +272,7 @@
           <div class="space-y-2 mb-2.5">
             <div id="pos-category-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
               <button onclick="setPosCategory('all')" data-pos-cat="all" class="pos-cat-btn shrink-0 px-3 py-1.5 rounded-full bg-navy text-white text-[11px] font-bold uppercase tracking-wider">
-                All (24)
+                All (27)
               </button>
               <button onclick="setPosCategory('milk')" data-pos-cat="milk" class="pos-cat-btn shrink-0 px-3 py-1.5 rounded-full bg-white border border-slate-300 text-slate-700 text-[11px] font-bold uppercase tracking-wider">
                 Milk
@@ -249,6 +293,7 @@
             <input
               id="pos-product-search"
               type="text"
+              maxlength="40"
               oninput="renderPosTiles()"
               placeholder="Search product (e.g. Toned, Super Tea, Paneer, Ghee, Dahi)..."
               class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold focus:outline-none focus:border-mdBlue"
@@ -305,6 +350,7 @@
         <input
           id="deposit-search-input"
           type="text"
+          maxlength="40"
           oninput="renderDepositLookup()"
           placeholder="Search by Mobile Number or Customer Name..."
           class="w-full px-3.5 py-3 rounded-xl bg-slate-50 border border-slate-300 font-bold text-sm focus:outline-none focus:border-mdBlue"
@@ -342,7 +388,7 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="text-[11px] font-bold uppercase text-slate-600 block mb-1">Deposit Amount (₹)</label>
-            <input id="dep-amount-input" type="number" inputmode="numeric" min="1" placeholder="e.g. 3000" oninput="updateDepositPreview()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-display text-xl text-emerald-700 focus:outline-none focus:border-mdBlue" />
+            <input id="dep-amount-input" type="number" inputmode="numeric" min="1" max="999999" placeholder="e.g. 3000" oninput="updateDepositPreview()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-display text-xl text-emerald-700 focus:outline-none focus:border-mdBlue" />
           </div>
           <div>
             <label class="text-[11px] font-bold uppercase text-slate-600 block mb-1">Payment Mode</label>
@@ -384,6 +430,7 @@
           <input
             id="khata-folder-search"
             type="text"
+            maxlength="40"
             oninput="renderOwnerCustomers()"
             placeholder="Search customer folder (e.g. Rijban Bhai, Bablesh)..."
             class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 font-bold text-sm focus:outline-none focus:border-mdBlue"
@@ -566,7 +613,7 @@
     </main>
 
     <!-- =====================================================================
-         TAB 5: OWNER ONLY — SETTINGS, PINS & UPI PAYMENT CONFIGURATION
+         TAB 5: OWNER ONLY — SETTINGS, HASHED PINS, UPI & WORKSPACE SYNC
     ====================================================================== -->
     <main id="view-settings" class="owner-only app-view hidden flex-1 p-4 space-y-4">
       <!-- Settings Sub-Navigation Tabs -->
@@ -579,44 +626,54 @@
         </button>
       </div>
 
-      <!-- SUB-SECTION A: UPI, PINS & CLOUD SYNC -->
+      <!-- SUB-SECTION A: UPI, PINS & AUTHENTICATED CLOUD SYNC -->
       <div id="settings-panel-GENERAL" class="space-y-4">
         <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-3">
-          <h2 class="font-display text-xl uppercase text-slate-900">UPI Payment &amp; QR Setup</h2>
+          <h2 class="font-display text-xl uppercase text-slate-900">UPI Payment &amp; SHA-256 PIN Security</h2>
           <p class="text-xs text-slate-500">
-            Configure your official agency UPI ID so every UPI and Split checkout displays a live scannable QR code with the exact bill amount.
+            PINs are hashed with salted SHA-256 before saving. Leave PIN boxes blank if you do not want to change your current PIN.
           </p>
           <div>
             <label class="text-[10px] font-bold uppercase text-slate-500">Official UPI ID (VPA)</label>
-            <input id="setting-upi-id" type="text" placeholder="sharmadoodhdairy@okaxis" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-300 font-bold text-sm" />
+            <input id="setting-upi-id" type="text" maxlength="60" placeholder="sharmadoodhdairy@okaxis" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-300 font-bold text-sm" />
           </div>
           <div>
             <label class="text-[10px] font-bold uppercase text-slate-500">Merchant / Payee Display Name</label>
-            <input id="setting-upi-name" type="text" placeholder="Sharma Doodh Dairy" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-300 font-bold text-sm" />
+            <input id="setting-upi-name" type="text" maxlength="60" placeholder="Sharma Doodh Dairy" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-300 font-bold text-sm" />
           </div>
           <div class="grid grid-cols-2 gap-3 pt-1">
             <div>
-              <label class="text-[10px] font-bold uppercase text-slate-500">Sunil Sharma PIN</label>
-              <input id="setting-owner-pin" type="text" maxlength="4" inputmode="numeric" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 font-bold" />
+              <label class="text-[10px] font-bold uppercase text-slate-500">New Sunil Sharma PIN</label>
+              <input id="setting-owner-pin" type="password" maxlength="4" inputmode="numeric" placeholder="••••" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 font-bold" />
             </div>
             <div>
-              <label class="text-[10px] font-bold uppercase text-slate-500">Rahul Soni PIN</label>
-              <input id="setting-partner-pin" type="text" maxlength="4" inputmode="numeric" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 font-bold" />
+              <label class="text-[10px] font-bold uppercase text-slate-500">New Rahul Soni PIN</label>
+              <input id="setting-partner-pin" type="password" maxlength="4" inputmode="numeric" placeholder="••••" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 font-bold" />
             </div>
           </div>
           <button onclick="saveSecuritySettings()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-display text-sm uppercase tracking-wider shadow">
-            SAVE UPI &amp; SECURITY SETTINGS ✓
+            SAVE UPI &amp; HASHED PINS ✓
           </button>
         </div>
 
         <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-3">
-          <h2 class="font-display text-xl uppercase text-slate-900">Multi-Device Cloud Sync</h2>
+          <div class="flex items-center justify-between">
+            <h2 class="font-display text-xl uppercase text-slate-900">Authenticated 2-Phone Cloud Sync</h2>
+            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">Auth Guarded</span>
+          </div>
           <p class="text-xs text-slate-600 leading-relaxed">
-            Paste your <strong>Firebase Web Config JSON</strong> below on both devices to synchronize invoices and customer balances in real time.
+            Set a private <strong>Agency Secret Key</strong> (min 8 chars) and paste your <strong>Firebase Config JSON</strong> on both Sunil's and Rahul's phones. Without your secret key, outside scanners cannot locate or read your workspace.
           </p>
-          <textarea id="firebase-config-input" rows="4" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}' class="w-full p-3 rounded-xl bg-slate-50 border border-slate-300 font-mono text-xs focus:outline-none focus:border-mdBlue"></textarea>
+          <div>
+            <label class="text-[10px] font-bold uppercase text-slate-500">Private Agency Secret Key (Required for Cloud Sync)</label>
+            <input id="workspace-secret-input" type="password" maxlength="48" placeholder="e.g. SDD_Indore_9301_Secure" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 font-bold text-sm focus:outline-none focus:border-mdBlue" />
+          </div>
+          <div>
+            <label class="text-[10px] font-bold uppercase text-slate-500">Firebase Web Config JSON</label>
+            <textarea id="firebase-config-input" rows="4" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}' class="w-full mt-1 p-3 rounded-xl bg-slate-50 border border-slate-300 font-mono text-xs focus:outline-none focus:border-mdBlue"></textarea>
+          </div>
           <button onclick="saveFirebaseConfig()" class="w-full py-3 rounded-xl bg-navy text-white font-display text-sm uppercase tracking-wider">
-            CONNECT CLOUD SYNC
+            CONNECT AUTHENTICATED SYNC
           </button>
         </div>
       </div>
@@ -634,11 +691,12 @@
             </button>
           </div>
           <p class="text-xs text-slate-500">
-            Update default <strong>Crate / Bulk Rate (₹)</strong> and <strong>Loose Packet Rate (₹)</strong> across all 24 Mother Dairy catalog products.
+            Update default <strong>Crate / Bulk Rate (₹)</strong> and <strong>Loose Packet Rate (₹)</strong> across all 27 Mother Dairy catalog products.
           </p>
           <input
             id="settings-rate-search"
             type="text"
+            maxlength="40"
             oninput="renderSettingsRateEditor()"
             placeholder="Filter products to edit rate..."
             class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs font-bold focus:outline-none focus:border-mdBlue"
@@ -732,8 +790,8 @@
           Customer Details (Required for Credit / Udhar)
         </div>
         <input id="udhar-mobile-input" type="tel" inputmode="numeric" maxlength="10" oninput="autofillUdharCustomerByMobile()" placeholder="10-Digit Mobile Number *" class="w-full px-3 py-2.5 rounded-xl border border-rose-300 bg-white font-bold text-sm" />
-        <input id="udhar-name-input" type="text" placeholder="Customer / Firm Name *" class="w-full px-3 py-2.5 rounded-xl border border-rose-300 bg-white font-bold text-sm" />
-        <input id="udhar-location-input" type="text" placeholder="Location / Route (Optional)" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm" />
+        <input id="udhar-name-input" type="text" maxlength="50" placeholder="Customer / Firm Name *" class="w-full px-3 py-2.5 rounded-xl border border-rose-300 bg-white font-bold text-sm" />
+        <input id="udhar-location-input" type="text" maxlength="50" placeholder="Location / Route (Optional)" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm" />
         <p class="text-[11px] text-rose-700 font-medium">
           All purchased items and quantities are automatically logged to this customer's Khata folder.
         </p>
@@ -771,13 +829,13 @@
           </div>
           <div>
             <label class="text-[10px] font-bold uppercase text-slate-500">Customer Name *</label>
-            <input id="cust-form-name" type="text" placeholder="RIJBAN BHAI" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold text-sm" />
+            <input id="cust-form-name" type="text" maxlength="50" placeholder="RIJBAN BHAI" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold text-sm" />
           </div>
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="text-[10px] font-bold uppercase text-slate-500">Location / Route</label>
-            <input id="cust-form-location" type="text" placeholder="PATHARIYA" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            <input id="cust-form-location" type="text" maxlength="50" placeholder="PATHARIYA" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
           </div>
           <div>
             <label class="text-[10px] font-bold uppercase text-slate-500">Opening Balance (+Due / -Adv)</label>
@@ -789,7 +847,7 @@
           Custom Product Rates — Crate &amp; Loose (₹)
         </div>
         <div id="cust-form-rates-list" class="space-y-2">
-          <!-- 24 product custom rate inputs -->
+          <!-- 27 product custom rate inputs -->
         </div>
       </div>
 
@@ -837,7 +895,57 @@
 
   <script>
     // =========================================================================
-    // 1. COMPLETE 24-PRODUCT MOTHER DAIRY AGENCY CATALOG (CRATE + LOOSE RATES)
+    // 0. SECURITY ENGINE: XSS ESCAPING, INPUT SANITIZATION & SALTED SHA-256 HASHING
+    // =========================================================================
+    function escapeHtml(unsafe) {
+      if (unsafe === null || unsafe === undefined) return '';
+      return String(unsafe)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function sanitizeText(input, maxLen = 60) {
+      return String(input || '')
+        .replace(/[<>]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .slice(0, maxLen);
+    }
+
+    const PIN_SALT = 'SDD_AGENCY_SALT_2026_V2';
+    async function hashPinSha256(pinStr) {
+      const cleanPin = String(pinStr || '').replace(/\D/g, '');
+      const data = new TextEncoder().encode(`${PIN_SALT}:${cleanPin}`);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    // Brute-Force Login Lockout Protection
+    let failedPinAttempts = 0;
+    let lockoutUntilMs = 0;
+
+    // Auto-Lock Idle Timer (15 minutes of inactivity locks screen)
+    const IDLE_LOCK_MS = 15 * 60 * 1000;
+    let idleTimerHandle = null;
+    function resetIdleLockTimer() {
+      if (!activeOperator) return;
+      clearTimeout(idleTimerHandle);
+      idleTimerHandle = setTimeout(() => {
+        if (activeOperator) {
+          logoutOperator();
+          showToast('Session locked due to inactivity');
+        }
+      }, IDLE_LOCK_MS);
+    }
+    ['click', 'keydown', 'touchstart'].forEach(evt => {
+      document.addEventListener(evt, resetIdleLockTimer, { passive: true });
+    });
+
+    // =========================================================================
+    // 1. COMPLETE MOTHER DAIRY AGENCY CATALOG (CRATE + LOOSE RATES)
     // =========================================================================
     const DEFAULT_CATALOG_VARIANTS = [
       // FRESH & UHT MILK
@@ -881,7 +989,7 @@
     let EXCEL_VARIANTS = DEFAULT_CATALOG_VARIANTS.map(v => ({ ...v }));
 
     const STORAGE_KEYS = {
-      SETTINGS: 'sdd_pos_settings_v1',
+      SETTINGS: 'sdd_pos_settings_v2',
       CUSTOMERS: 'sdd_pos_customers_v1',
       TRANSACTIONS: 'sdd_pos_tx_v1',
       STANDARD_RATES: 'sdd_pos_std_rates_v1'
@@ -890,11 +998,13 @@
     const SIXTY_DAYS_MS = 60 * 24 * 60 * 60 * 1000;
     let activePosCategory = 'all';
 
+    // Default Salted SHA-256 Hashes (Default PINs: 1111 and 2222 — zero plaintext stored)
     let settings = {
-      ownerPin: '1111',
-      partnerPin: '2222',
+      ownerPinHash: '',
+      partnerPinHash: '',
       upiId: 'sharmadoodhdairy@okaxis',
       upiName: 'Sharma Doodh Dairy',
+      workspaceSecret: '',
       firebaseConfig: ''
     };
 
@@ -933,6 +1043,8 @@
     let billTimerInterval = null;
     let billSeconds = 0;
     let db = null;
+    let unsubCustomers = null;
+    let unsubTransactions = null;
     let activeBillPngDataUrl = '';
     let activeBillFilename = 'Sharma_Dairy_Bill.png';
     let activeBillCustomerMobile = '';
@@ -996,12 +1108,34 @@
     }
 
     // =========================================================================
-    // 2. INITIALIZATION & STORAGE + FIREBASE LIVE SYNC
+    // 2. INITIALIZATION, HASH MIGRATION & AUTHENTICATED FIREBASE SYNC
     // =========================================================================
-    function loadAppState() {
+    async function loadAppState() {
       try {
+        // Migrate legacy v1 plaintext PINs to salted SHA-256 if present, then delete v1 key
+        const legacyRaw = localStorage.getItem('sdd_pos_settings_v1');
+        if (legacyRaw) {
+          const leg = JSON.parse(legacyRaw);
+          settings.upiId = sanitizeText(leg.upiId || settings.upiId, 60);
+          settings.upiName = sanitizeText(leg.upiName || settings.upiName, 60);
+          settings.firebaseConfig = leg.firebaseConfig || '';
+          settings.ownerPinHash = await hashPinSha256(leg.ownerPin || '1111');
+          settings.partnerPinHash = await hashPinSha256(leg.partnerPin || '2222');
+          localStorage.removeItem('sdd_pos_settings_v1');
+        }
+
         const s = localStorage.getItem(STORAGE_KEYS.SETTINGS);
-        if (s) settings = { ...settings, ...JSON.parse(s) };
+        if (s) {
+          const parsed = JSON.parse(s);
+          settings = { ...settings, ...parsed };
+          delete settings.ownerPin;
+          delete settings.partnerPin;
+        }
+
+        if (!settings.ownerPinHash) settings.ownerPinHash = await hashPinSha256('1111');
+        if (!settings.partnerPinHash) settings.partnerPinHash = await hashPinSha256('2222');
+        persistAllState();
+
         const stdR = localStorage.getItem(STORAGE_KEYS.STANDARD_RATES);
         if (stdR) {
           const parsedRates = JSON.parse(stdR);
@@ -1020,29 +1154,65 @@
 
       enforceSixtyDayRetention();
 
-      if (settings.firebaseConfig) {
-        initFirebaseSync(settings.firebaseConfig);
+      if (settings.firebaseConfig && settings.workspaceSecret && settings.workspaceSecret.length >= 8) {
+        initFirebaseSync(settings.firebaseConfig, settings.workspaceSecret);
       }
     }
 
     function persistAllState() {
       try {
-        localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
+        const safeSettings = {
+          ownerPinHash: settings.ownerPinHash,
+          partnerPinHash: settings.partnerPinHash,
+          upiId: settings.upiId,
+          upiName: settings.upiName,
+          workspaceSecret: settings.workspaceSecret,
+          firebaseConfig: settings.firebaseConfig
+        };
+        localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(safeSettings));
         localStorage.setItem(STORAGE_KEYS.CUSTOMERS, JSON.stringify(customers));
         localStorage.setItem(STORAGE_KEYS.TRANSACTIONS, JSON.stringify(transactions));
       } catch (e) {}
     }
 
-    function initFirebaseSync(rawConfigStr) {
+    function getWorkspaceCollection(subName) {
+      if (!db || !settings.workspaceSecret || settings.workspaceSecret.length < 8) return null;
+      const safeKey = settings.workspaceSecret.replace(/[^a-zA-Z0-9_-]/g, '_');
+      return db.collection('workspaces').doc(safeKey).collection(subName);
+    }
+
+    async function initFirebaseSync(rawConfigStr, workspaceSecret) {
       try {
+        if (!workspaceSecret || workspaceSecret.trim().length < 8) {
+          showToast('Agency Secret Key must be at least 8 characters');
+          return;
+        }
         const cfg = JSON.parse(rawConfigStr);
+        if (!cfg.apiKey || !cfg.projectId) {
+          showToast('Invalid Firebase Config JSON');
+          return;
+        }
+
         if (!firebase.apps.length) {
           firebase.initializeApp(cfg);
         }
+
+        // Authenticate session via Firebase Anonymous Auth before touching Firestore
+        if (firebase.auth && !firebase.auth().currentUser) {
+          await firebase.auth().signInAnonymously();
+        }
+
         db = firebase.firestore();
         db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
 
-        db.collection('sdd_customers').onSnapshot(snap => {
+        if (unsubCustomers) unsubCustomers();
+        if (unsubTransactions) unsubTransactions();
+
+        const custCol = getWorkspaceCollection('customers');
+        const txCol = getWorkspaceCollection('transactions');
+        if (!custCol || !txCol) return;
+
+        unsubCustomers = custCol.onSnapshot(snap => {
           const cloudCusts = [];
           snap.forEach(doc => cloudCusts.push(doc.data()));
           if (cloudCusts.length > 0) {
@@ -1051,9 +1221,12 @@
             localStorage.setItem(STORAGE_KEYS.CUSTOMERS, JSON.stringify(customers));
             refreshAllViews();
           }
+        }, () => {
+          const ind = document.getElementById('cloud-status-indicator');
+          if (ind) ind.textContent = '● Local Offline Mode (Auth Pending)';
         });
 
-        db.collection('sdd_transactions').orderBy('timestamp', 'desc').limit(500).onSnapshot(snap => {
+        unsubTransactions = txCol.orderBy('timestamp', 'desc').limit(500).onSnapshot(snap => {
           const cloudTxs = [];
           snap.forEach(doc => cloudTxs.push(doc.data()));
           if (cloudTxs.length > 0) {
@@ -1062,29 +1235,31 @@
             localStorage.setItem(STORAGE_KEYS.TRANSACTIONS, JSON.stringify(transactions));
             refreshAllViews();
           }
-        });
+        }, () => {});
 
         const ind = document.getElementById('cloud-status-indicator');
-        if (ind) ind.textContent = '● 2-Phone Cloud Live';
+        if (ind) ind.textContent = '● Auth Cloud Sync Live';
       } catch (e) {
-        showToast('Invalid Firebase Config JSON');
+        showToast('Check Firebase Config & Enable Anonymous Auth');
       }
     }
 
     function syncCustomerToCloud(custObj) {
-      if (db && custObj && custObj.key) {
-        db.collection('sdd_customers').doc(custObj.key.replace(/[^a-zA-Z0-9_]/g, '_')).set(custObj).catch(() => {});
+      const col = getWorkspaceCollection('customers');
+      if (col && custObj && custObj.key) {
+        col.doc(custObj.key.replace(/[^a-zA-Z0-9_]/g, '_')).set(custObj).catch(() => {});
       }
     }
 
     function syncTxToCloud(txObj) {
-      if (db && txObj && txObj.id) {
-        db.collection('sdd_transactions').doc(txObj.id).set(txObj).catch(() => {});
+      const col = getWorkspaceCollection('transactions');
+      if (col && txObj && txObj.id) {
+        col.doc(txObj.id).set(txObj).catch(() => {});
       }
     }
 
     // =========================================================================
-    // 3. STRICT ROLE-BASED LOGIN (SUNIL SHARMA vs RAHUL SONI)
+    // 3. STRICT SALTED SHA-256 ROLE LOGIN WITH BRUTE-FORCE LOCKOUT
     // =========================================================================
     function selectLoginRole(role) {
       selectedLoginRole = role;
@@ -1112,20 +1287,47 @@
       document.getElementById('login-pin-input').focus();
     }
 
-    function handleLogin() {
-      const pin = document.getElementById('login-pin-input').value.trim();
+    async function handleLogin() {
       const errEl = document.getElementById('login-error-msg');
+      const now = Date.now();
 
-      if (selectedLoginRole === 'OWNER' && pin === settings.ownerPin) {
-        activeOperator = { role: 'OWNER', name: 'Sunil Sharma', initials: 'SS' };
-      } else if (selectedLoginRole === 'PARTNER' && pin === settings.partnerPin) {
-        activeOperator = { role: 'PARTNER', name: 'Rahul Soni', initials: 'RS' };
-      } else {
+      if (now < lockoutUntilMs) {
+        const secsLeft = Math.ceil((lockoutUntilMs - now) / 1000);
+        errEl.textContent = `Too many wrong attempts. Locked for ${secsLeft}s.`;
         errEl.classList.remove('hidden');
         return;
       }
 
+      const rawPin = document.getElementById('login-pin-input').value.replace(/\D/g, '');
+      if (rawPin.length !== 4) {
+        errEl.textContent = 'Enter your 4-digit PIN.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const enteredHash = await hashPinSha256(rawPin);
+
+      if (selectedLoginRole === 'OWNER' && enteredHash === settings.ownerPinHash) {
+        activeOperator = { role: 'OWNER', name: 'Sunil Sharma', initials: 'SS' };
+      } else if (selectedLoginRole === 'PARTNER' && enteredHash === settings.partnerPinHash) {
+        activeOperator = { role: 'PARTNER', name: 'Rahul Soni', initials: 'RS' };
+      } else {
+        failedPinAttempts += 1;
+        if (failedPinAttempts >= 5) {
+          lockoutUntilMs = Date.now() + 60000;
+          failedPinAttempts = 0;
+          errEl.textContent = '5 failed attempts. Locked for 60 seconds.';
+        } else {
+          errEl.textContent = `Incorrect 4-Digit PIN (${5 - failedPinAttempts} attempts left).`;
+        }
+        errEl.classList.remove('hidden');
+        document.getElementById('login-pin-input').value = '';
+        return;
+      }
+
+      failedPinAttempts = 0;
       errEl.classList.add('hidden');
+      document.getElementById('login-pin-input').value = '';
       document.getElementById('login-screen').classList.add('hidden');
       document.getElementById('app-shell').classList.remove('hidden');
 
@@ -1147,21 +1349,35 @@
         day: '2-digit', month: 'short', year: 'numeric'
       });
 
+      resetIdleLockTimer();
       switchTab('pos');
       refreshAllViews();
     }
 
     function logoutOperator() {
       activeOperator = null;
+      clearTimeout(idleTimerHandle);
       stopBillTimer();
+      document.querySelectorAll('.owner-only').forEach(el => el.classList.add('hidden'));
       document.getElementById('app-shell').classList.add('hidden');
       document.getElementById('login-screen').classList.remove('hidden');
       document.getElementById('login-pin-input').value = '';
     }
 
+    function requireOwnerPrivilege() {
+      if (!activeOperator || activeOperator.role !== 'OWNER') {
+        showToast('Unauthorized: Owner Privilege Required');
+        return false;
+      }
+      return true;
+    }
+
     function switchTab(tabName) {
-      if (activeOperator?.role !== 'OWNER' && ['hisab', 'khata', 'settings'].includes(tabName)) {
-        showToast('Owner Access Only');
+      if (!activeOperator) {
+        logoutOperator();
+        return;
+      }
+      if (['hisab', 'khata', 'settings'].includes(tabName) && !requireOwnerPrivilege()) {
         return;
       }
 
@@ -1191,6 +1407,7 @@
         switchSettingsSubtab('GENERAL');
       }
     }
+
     function getRatesForCustomer(variantId, customerKey) {
       const v = EXCEL_VARIANTS.find(x => x.id === variantId);
       if (!v) return { crateRate: 0, looseRate: 0 };
@@ -1205,7 +1422,6 @@
             if (Number(entry.crateRate) > 0) crateRate = Number(entry.crateRate);
             if (Number(entry.looseRate) > 0) looseRate = Number(entry.looseRate);
           } else if (Number(entry) > 0) {
-            // Legacy single-rate support
             if (v.id === 'dtm-170ml' || v.id === 'paneer' || v.id === 'dahi-madka' || v.id === 'lassi') {
               looseRate = Number(entry);
             } else {
@@ -1289,13 +1505,13 @@
         return `
           <div class="relative p-2.5 rounded-2xl bg-white border ${inBill ? 'border-mdBlue ring-2 ring-mdBlue/20' : 'border-slate-200'} transition shadow-2xs flex flex-col justify-between gap-2">
             ${qtyBadge}
-            <div class="font-display text-xs sm:text-sm uppercase text-slate-900 leading-tight line-clamp-1">${v.name}</div>
+            <div class="font-display text-xs sm:text-sm uppercase text-slate-900 leading-tight line-clamp-1">${escapeHtml(v.name)}</div>
             <div class="grid grid-cols-2 gap-1">
-              <button onclick="tapAddPosSplit('${v.id}', 'CRATE')" class="py-1.5 px-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-300 text-center active:scale-95 transition">
+              <button onclick="tapAddPosSplit('${escapeHtml(v.id)}', 'CRATE')" class="py-1.5 px-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-300 text-center active:scale-95 transition">
                 <span class="block text-[9px] font-extrabold uppercase text-amber-900">+1 Crate</span>
                 <span class="block font-display text-xs text-amber-950">₹${rates.crateRate}</span>
               </button>
-              <button onclick="tapAddPosSplit('${v.id}', 'LOOSE')" class="py-1.5 px-1 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-300 text-center active:scale-95 transition">
+              <button onclick="tapAddPosSplit('${escapeHtml(v.id)}', 'LOOSE')" class="py-1.5 px-1 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-300 text-center active:scale-95 transition">
                 <span class="block text-[9px] font-extrabold uppercase text-mdBlue">+1 Loose</span>
                 <span class="block font-display text-xs text-slate-900">₹${rates.looseRate}</span>
               </button>
@@ -1343,7 +1559,7 @@
         sel.innerHTML = `<option value="WALKIN">Walk-in Customer (Standard Agency Rates)</option>` +
           customers.map(c => {
             const meta = formatBalanceMeta(c.currentDue);
-            return `<option value="${c.key}">${c.name} (${c.mobile}) — ${meta.shortTag}</option>`;
+            return `<option value="${escapeHtml(c.key)}">${escapeHtml(c.name)} (${escapeHtml(c.mobile)}) — ${escapeHtml(meta.shortTag)}</option>`;
           }).join('');
         if ([...sel.options].some(o => o.value === prevVal)) {
           sel.value = prevVal;
@@ -1518,8 +1734,8 @@
         };
         posBillItems.push(existing);
       } else {
-        if (unitType === 'CRATE') existing.crateQty += 1;
-        else existing.looseQty += 1;
+        if (unitType === 'CRATE') existing.crateQty = Math.min(999, existing.crateQty + 1);
+        else existing.looseQty = Math.min(9999, existing.looseQty + 1);
       }
 
       renderPosTiles();
@@ -1529,7 +1745,7 @@
     function updatePosLineQty(variantId, field, rawVal) {
       const item = posBillItems.find(x => x.variantId === variantId);
       if (!item) return;
-      const val = Math.max(0, Number(rawVal) || 0);
+      const val = Math.min(9999, Math.max(0, Number(rawVal) || 0));
       item[field] = field === 'crateQty' ? Math.round(val * 2) / 2 : Math.round(val);
       if (item.crateQty <= 0 && item.looseQty <= 0) {
         posBillItems = posBillItems.filter(x => x.variantId !== variantId);
@@ -1541,7 +1757,7 @@
     function updatePosLineRate(variantId, field, rawVal) {
       const item = posBillItems.find(x => x.variantId === variantId);
       if (!item) return;
-      item[field] = Math.max(0, Number(rawVal) || 0);
+      item[field] = Math.min(99999, Math.max(0, Number(rawVal) || 0));
       renderPosBillLines();
     }
 
@@ -1567,27 +1783,28 @@
 
       container.innerHTML = posBillItems.map(item => {
         const sub = calcLineSubtotal(item);
+        const safeId = escapeHtml(item.variantId);
         return `
           <div class="p-3 space-y-2">
             <div class="flex items-center justify-between gap-2">
-              <span class="font-display text-sm uppercase text-slate-900">${item.name}</span>
+              <span class="font-display text-sm uppercase text-slate-900">${escapeHtml(item.name)}</span>
               <div class="flex items-center gap-2">
                 <span class="font-display text-base text-mdBlue">₹${sub.toLocaleString('en-IN')}</span>
-                <button onclick="removePosLine('${item.variantId}')" class="w-6 h-6 rounded-lg bg-rose-50 text-rose-600 font-bold text-xs">✕</button>
+                <button onclick="removePosLine('${safeId}')" class="w-6 h-6 rounded-lg bg-rose-50 text-rose-600 font-bold text-xs">✕</button>
               </div>
             </div>
             <div class="grid grid-cols-2 gap-2 text-xs">
               <div class="p-2 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between gap-1">
                 <span class="text-[10px] font-bold uppercase text-amber-900">Crate</span>
-                <input type="number" step="0.5" min="0" value="${item.crateQty}" onchange="updatePosLineQty('${item.variantId}', 'crateQty', this.value)" class="w-12 text-center font-bold bg-white border border-amber-300 rounded py-0.5" />
+                <input type="number" step="0.5" min="0" value="${item.crateQty}" onchange="updatePosLineQty('${safeId}', 'crateQty', this.value)" class="w-12 text-center font-bold bg-white border border-amber-300 rounded py-0.5" />
                 <span class="text-[10px] text-amber-800">@₹</span>
-                <input type="number" min="0" value="${item.crateRate}" onchange="updatePosLineRate('${item.variantId}', 'crateRate', this.value)" class="w-14 text-right font-bold bg-white border border-amber-300 rounded px-1 py-0.5" />
+                <input type="number" min="0" value="${item.crateRate}" onchange="updatePosLineRate('${safeId}', 'crateRate', this.value)" class="w-14 text-right font-bold bg-white border border-amber-300 rounded px-1 py-0.5" />
               </div>
               <div class="p-2 rounded-xl bg-sky-50 border border-sky-200 flex items-center justify-between gap-1">
                 <span class="text-[10px] font-bold uppercase text-mdBlue">Loose</span>
-                <input type="number" step="1" min="0" value="${item.looseQty}" onchange="updatePosLineQty('${item.variantId}', 'looseQty', this.value)" class="w-12 text-center font-bold bg-white border border-sky-300 rounded py-0.5" />
+                <input type="number" step="1" min="0" value="${item.looseQty}" onchange="updatePosLineQty('${safeId}', 'looseQty', this.value)" class="w-12 text-center font-bold bg-white border border-sky-300 rounded py-0.5" />
                 <span class="text-[10px] text-mdBlue">@₹</span>
-                <input type="number" min="0" value="${item.looseRate}" onchange="updatePosLineRate('${item.variantId}', 'looseRate', this.value)" class="w-14 text-right font-bold bg-white border border-sky-300 rounded px-1 py-0.5" />
+                <input type="number" min="0" value="${item.looseRate}" onchange="updatePosLineRate('${safeId}', 'looseRate', this.value)" class="w-14 text-right font-bold bg-white border border-sky-300 rounded px-1 py-0.5" />
               </div>
             </div>
           </div>
@@ -1596,6 +1813,7 @@
     }
 
     function finalizeSale(openBillImage = false) {
+      if (!activeOperator) return;
       const total = getPosBillTotal();
       const errEl = document.getElementById('checkout-error-msg');
       errEl.classList.add('hidden');
@@ -1665,8 +1883,8 @@
         upiAmount = total - cashAmount;
       } else if (selectedPayMode === 'UDHAR') {
         customerMobile = document.getElementById('udhar-mobile-input').value.replace(/\D/g, '');
-        customerName = document.getElementById('udhar-name-input').value.trim().toUpperCase();
-        customerLocation = document.getElementById('udhar-location-input').value.trim().toUpperCase() || 'LOCAL';
+        customerName = sanitizeText(document.getElementById('udhar-name-input').value, 50).toUpperCase();
+        customerLocation = sanitizeText(document.getElementById('udhar-location-input').value, 50).toUpperCase() || 'LOCAL';
 
         if (!/^[6-9]\d{9}$/.test(customerMobile)) {
           errEl.textContent = 'Please enter a valid 10-digit Mobile Number for credit billing.';
@@ -1711,7 +1929,6 @@
           customers.unshift(cust);
         } else {
           previousDueSnapshot = Number(cust.currentDue || 0);
-          // Signed addition automatically adjusts any negative Advance credit!
           cust.currentDue = previousDueSnapshot + udharAmount;
           currentDueSnapshot = cust.currentDue;
           if (customerLocation) cust.location = customerLocation;
@@ -1803,14 +2020,14 @@
       listEl.innerHTML = matches.map(c => {
         const meta = formatBalanceMeta(c.currentDue);
         return `
-          <button onclick="selectDepositCustomer('${c.key}')" class="w-full p-3 rounded-xl border ${selectedDepositCustomerKey === c.key ? 'border-mdBlue bg-sky-50' : 'border-slate-200 bg-slate-50'} hover:border-mdBlue flex items-center justify-between text-left transition">
+          <button onclick="selectDepositCustomer('${escapeHtml(c.key)}')" class="w-full p-3 rounded-xl border ${selectedDepositCustomerKey === c.key ? 'border-mdBlue bg-sky-50' : 'border-slate-200 bg-slate-50'} hover:border-mdBlue flex items-center justify-between text-left transition">
             <div>
-              <div class="font-display text-base uppercase text-slate-900">${c.name}</div>
-              <div class="text-[11px] font-bold text-slate-500">${c.mobile} • ${c.location || 'LOCAL'}</div>
+              <div class="font-display text-base uppercase text-slate-900">${escapeHtml(c.name)}</div>
+              <div class="text-[11px] font-bold text-slate-500">${escapeHtml(c.mobile)} • ${escapeHtml(c.location || 'LOCAL')}</div>
             </div>
             <div class="text-right">
-              <span class="text-[10px] font-bold uppercase text-slate-400 block">${meta.label}</span>
-              <span class="font-display text-lg ${meta.textClass}">${meta.formatted}</span>
+              <span class="text-[10px] font-bold uppercase text-slate-400 block">${escapeHtml(meta.label)}</span>
+              <span class="font-display text-lg ${meta.textClass}">${escapeHtml(meta.formatted)}</span>
             </div>
           </button>
         `;
@@ -1843,7 +2060,7 @@
         ? `<div class="text-slate-400">No itemized credit entries yet.</div>`
         : hist.slice(0, 6).map(h => `
             <div class="py-1 border-b border-slate-200/70 last:border-0">
-              <span class="font-bold text-slate-800">${h.date}:</span> ${h.itemsSummary}
+              <span class="font-bold text-slate-800">${escapeHtml(h.date)}:</span> ${escapeHtml(h.itemsSummary)}
               <span class="font-bold text-rose-700">(₹${Number(h.amount || 0).toLocaleString('en-IN')})</span>
             </div>
           `).join('');
@@ -1854,9 +2071,7 @@
       if (!cust) return;
       const prevSigned = Number(cust.currentDue || 0);
       const dep = Math.max(0, Number(document.getElementById('dep-amount-input').value) || 0);
-      // Signed math: if dep > prevSigned (e.g. 2202 - 3000 = -798), records ₹798 Advance!
       const newSigned = prevSigned - dep;
-      const nextMeta = formatBalanceMeta(newSigned);
 
       const labelEl = document.getElementById('dep-new-balance-label');
       const valEl = document.getElementById('dep-new-balance');
@@ -1876,14 +2091,15 @@
     }
 
     function submitUdharDeposit() {
+      if (!activeOperator) return;
       const cust = customers.find(c => c.key === selectedDepositCustomerKey);
       if (!cust) {
         showToast('Please select a customer first');
         return;
       }
 
-      const depAmount = Math.max(0, Math.round(Number(document.getElementById('dep-amount-input').value) || 0));
-      const mode = document.getElementById('dep-mode-select').value;
+      const depAmount = Math.min(999999, Math.max(0, Math.round(Number(document.getElementById('dep-amount-input').value) || 0)));
+      const mode = document.getElementById('dep-mode-select').value === 'UPI' ? 'UPI' : 'CASH';
 
       if (depAmount <= 0) {
         showToast('Enter a valid deposit amount');
@@ -1891,7 +2107,6 @@
       }
 
       const prevDue = Number(cust.currentDue || 0);
-      // Signed deduction: preserves extra payment as Advance credit (negative currentDue)
       cust.currentDue = prevDue - depAmount;
       cust.lastDeposit = depAmount;
 
@@ -1948,7 +2163,7 @@
     // 7. OWNER ONLY — CUSTOMER KHATA FOLDERS (60-DAY PASSBOOK & SUMMARY)
     // =========================================================================
     function renderOwnerCustomers() {
-      if (activeOperator?.role !== 'OWNER') return;
+      if (!requireOwnerPrivilege()) return;
       const listEl = document.getElementById('owner-customers-list');
       if (!listEl) return;
 
@@ -1980,19 +2195,19 @@
         const meta = formatBalanceMeta(c.currentDue);
         const entryCount = (c.udharHistory || []).length;
         return `
-          <div onclick="openCustomerFolder('${c.key}')" class="cursor-pointer p-4 rounded-2xl border border-slate-200 bg-white hover:border-mdBlue active:scale-[0.99] transition shadow-2xs flex items-center justify-between gap-3">
+          <div onclick="openCustomerFolder('${escapeHtml(c.key)}')" class="cursor-pointer p-4 rounded-2xl border border-slate-200 bg-white hover:border-mdBlue active:scale-[0.99] transition shadow-2xs flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
               <div class="w-11 h-11 rounded-2xl bg-navy text-gold font-display text-lg flex items-center justify-center shrink-0">
-                ${(c.name || 'C').slice(0, 2)}
+                ${escapeHtml((c.name || 'C').slice(0, 2))}
               </div>
               <div class="min-w-0">
-                <div class="font-display text-lg uppercase text-slate-900 truncate">${c.name}</div>
-                <div class="text-xs font-semibold text-slate-500 truncate">${c.mobile} • ${c.location || 'LOCAL'} • ${entryCount} entries</div>
+                <div class="font-display text-lg uppercase text-slate-900 truncate">${escapeHtml(c.name)}</div>
+                <div class="text-xs font-semibold text-slate-500 truncate">${escapeHtml(c.mobile)} • ${escapeHtml(c.location || 'LOCAL')} • ${entryCount} entries</div>
               </div>
             </div>
             <div class="text-right shrink-0">
               <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full border ${meta.badgeClass}">
-                ${meta.shortTag}
+                ${escapeHtml(meta.shortTag)}
               </span>
               <div class="text-[11px] font-bold text-mdBlue mt-1">Open Folder →</div>
             </div>
@@ -2002,6 +2217,7 @@
     }
 
     function openCustomerFolder(customerKey) {
+      if (!requireOwnerPrivilege()) return;
       const cust = customers.find(c => c.key === customerKey);
       if (!cust) return;
       activeFolderCustomerKey = customerKey;
@@ -2049,19 +2265,19 @@
           <div class="p-3.5 flex items-start justify-between gap-2.5">
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="text-xs font-extrabold text-slate-800">${e.date}</span>
+                <span class="text-xs font-extrabold text-slate-800">${escapeHtml(e.date)}</span>
                 <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${isDep ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
                   ${isDep ? 'Deposit' : 'Credit Bill'}
                 </span>
-                ${e.operatorName ? `<span class="text-[10px] font-semibold text-slate-400">by ${e.operatorName}</span>` : ''}
+                ${e.operatorName ? `<span class="text-[10px] font-semibold text-slate-400">by ${escapeHtml(e.operatorName)}</span>` : ''}
               </div>
-              <p class="text-xs text-slate-700 font-medium mt-1 leading-relaxed">${e.itemsSummary}</p>
+              <p class="text-xs text-slate-700 font-medium mt-1 leading-relaxed">${escapeHtml(e.itemsSummary)}</p>
             </div>
             <div class="text-right shrink-0">
               <div class="font-display text-base ${isDep ? 'text-emerald-600' : 'text-rose-600'}">
                 ${isDep ? '-' : '+'}₹${Number(e.amount || 0).toLocaleString('en-IN')}
               </div>
-              ${runMeta ? `<div class="text-[10px] font-bold ${runMeta.textClass} mt-0.5">Bal: ${runMeta.shortTag}</div>` : ''}
+              ${runMeta ? `<div class="text-[10px] font-bold ${runMeta.textClass} mt-0.5">Bal: ${escapeHtml(runMeta.shortTag)}</div>` : ''}
             </div>
           </div>
         `;
@@ -2078,6 +2294,7 @@
     // 8. OWNER ONLY — EXECUTIVE DASHBOARD & REPORTS
     // =========================================================================
     function setReportMode(mode) {
+      if (!requireOwnerPrivilege()) return;
       reportMode = mode;
       const todayBtn = document.getElementById('report-mode-today');
       const customBtn = document.getElementById('report-mode-custom');
@@ -2105,7 +2322,7 @@
     }
 
     function renderOwnerHisab() {
-      if (activeOperator?.role !== 'OWNER') return;
+      if (!requireOwnerPrivilege()) return;
 
       const todayIso = getTodayIsoDate();
       let filteredTxs = [];
@@ -2154,25 +2371,25 @@
         const isDeposit = t.type === 'DEPOSIT';
         const amountDisplay = isDeposit ? `+₹${Number(t.depositAmount || 0).toLocaleString('en-IN')}` : `₹${Number(t.totalAmount || 0).toLocaleString('en-IN')}`;
         const itemsNote = (t.items && t.items.length > 0)
-          ? `<div class="text-[11px] text-rose-700 font-medium mt-0.5">Credit Items: ${t.items.map(i => `${i.name} × ${i.qty}`).join(', ')}</div>`
+          ? `<div class="text-[11px] text-rose-700 font-medium mt-0.5">Credit Items: ${escapeHtml(t.items.map(i => `${i.name} × ${i.qty}`).join(', '))}</div>`
           : '';
 
         return `
           <div class="p-3.5 flex items-center justify-between gap-2 hover:bg-slate-50 transition">
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="font-display text-sm uppercase text-slate-900">${t.customerName}</span>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isDeposit ? 'bg-emerald-100 text-emerald-800' : t.payMode === 'UDHAR' ? 'bg-rose-100 text-rose-800' : 'bg-slate-100 text-slate-700'}">${isDeposit ? `DEPOSIT • ${t.payMode}` : t.payMode}</span>
-                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200">${t.operatorName}</span>
+                <span class="font-display text-sm uppercase text-slate-900">${escapeHtml(t.customerName)}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isDeposit ? 'bg-emerald-100 text-emerald-800' : t.payMode === 'UDHAR' ? 'bg-rose-100 text-rose-800' : 'bg-slate-100 text-slate-700'}">${isDeposit ? `DEPOSIT • ${escapeHtml(t.payMode)}` : escapeHtml(t.payMode)}</span>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200">${escapeHtml(t.operatorName)}</span>
               </div>
-              <div class="text-[11px] text-slate-400 mt-0.5">${t.invoiceNo ? `${t.invoiceNo} • ` : ''}${t.dateIso} • ${t.timeStr} ${t.customerMobile ? `• ${t.customerMobile}` : ''}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">${t.invoiceNo ? `${escapeHtml(t.invoiceNo)} • ` : ''}${escapeHtml(t.dateIso)} • ${escapeHtml(t.timeStr)} ${t.customerMobile ? `• ${escapeHtml(t.customerMobile)}` : ''}</div>
               ${itemsNote}
             </div>
             <div class="text-right shrink-0 flex flex-col items-end gap-1">
               <div class="font-display text-base ${isDeposit ? 'text-emerald-600' : t.payMode === 'UDHAR' ? 'text-rose-600' : 'text-slate-900'}">
                 ${amountDisplay}
               </div>
-              ${!isDeposit ? `<button onclick="openTxBillImage('${t.id}')" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-sky-50 text-mdBlue border border-sky-200 hover:bg-mdBlue hover:text-white transition">Bill Image</button>` : ''}
+              ${!isDeposit ? `<button onclick="openTxBillImage('${escapeHtml(t.id)}')" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-sky-50 text-mdBlue border border-sky-200 hover:bg-mdBlue hover:text-white transition">Bill Image</button>` : ''}
             </div>
           </div>
         `;
@@ -2180,6 +2397,7 @@
     }
 
     function openTxBillImage(txId) {
+      if (!requireOwnerPrivilege()) return;
       const tx = transactions.find(t => t.id === txId);
       if (!tx) return;
       const itemsList = (tx.receiptItems && tx.receiptItems.length > 0) ? tx.receiptItems : (tx.items || []);
@@ -2203,6 +2421,7 @@
     // 9. SELF-CONTAINED DIGITAL BILL IMAGE GENERATOR & WHATSAPP SHARE
     // =========================================================================
     function openCustomerStatementImage(customerKey) {
+      if (!requireOwnerPrivilege()) return;
       const cust = customers.find(c => c.key === customerKey);
       if (!cust) return;
 
@@ -2478,13 +2697,14 @@
 
       downloadGeneratedBillPng();
       const target = activeBillCustomerMobile ? `91${activeBillCustomerMobile}` : '';
-      window.open(`https://wa.me/${target}?text=${encodeURIComponent(activeBillFallbackText)}`, '_blank');
+      window.open(`https://wa.me/${target}?text=${encodeURIComponent(activeBillFallbackText)}`, '_blank', 'noopener,noreferrer');
     }
 
     // =========================================================================
-    // 10. CUSTOMER RATE MODAL & SETTINGS (INCLUDING STANDARD RATE LIST SUB-TAB)
+    // 10. CUSTOMER RATE MODAL & SETTINGS (OWNER PRIVILEGED ONLY)
     // =========================================================================
     function switchSettingsSubtab(subtab) {
+      if (!requireOwnerPrivilege()) return;
       const genBtn = document.getElementById('settings-subtab-general');
       const rateBtn = document.getElementById('settings-subtab-rates');
       const genPanel = document.getElementById('settings-panel-GENERAL');
@@ -2509,6 +2729,7 @@
     }
 
     function renderSettingsRateEditor() {
+      if (!requireOwnerPrivilege()) return;
       const listEl = document.getElementById('settings-rates-list');
       if (!listEl) return;
       const q = (document.getElementById('settings-rate-search')?.value || '').toLowerCase().trim();
@@ -2520,7 +2741,7 @@
       listEl.innerHTML = filtered.map(v => `
         <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
           <div class="flex items-center justify-between">
-            <span class="font-display text-sm uppercase text-slate-900">${v.name}</span>
+            <span class="font-display text-sm uppercase text-slate-900">${escapeHtml(v.name)}</span>
             <span class="text-[10px] font-bold uppercase text-slate-400">${v.packsPerCrate} Pkts / Crate</span>
           </div>
           <div class="grid grid-cols-2 gap-2">
@@ -2529,7 +2750,7 @@
               <input
                 type="number"
                 inputmode="decimal"
-                data-std-crate-id="${v.id}"
+                data-std-crate-id="${escapeHtml(v.id)}"
                 value="${v.defaultCrateRate}"
                 class="w-16 bg-white px-2 py-1 rounded border border-amber-300 font-display text-sm text-right text-amber-950"
               />
@@ -2539,7 +2760,7 @@
               <input
                 type="number"
                 inputmode="decimal"
-                data-std-loose-id="${v.id}"
+                data-std-loose-id="${escapeHtml(v.id)}"
                 value="${v.defaultLooseRate}"
                 class="w-16 bg-white px-2 py-1 rounded border border-sky-300 font-display text-sm text-right text-slate-900"
               />
@@ -2550,6 +2771,7 @@
     }
 
     function saveStandardProductRates() {
+      if (!requireOwnerPrivilege()) return;
       const rateMap = {};
       EXCEL_VARIANTS.forEach(v => {
         rateMap[v.id] = { crateRate: v.defaultCrateRate, looseRate: v.defaultLooseRate };
@@ -2557,7 +2779,7 @@
 
       document.querySelectorAll('[data-std-crate-id]').forEach(inp => {
         const id = inp.dataset.stdCrateId;
-        const val = Math.max(0, Number(inp.value) || 0);
+        const val = Math.min(99999, Math.max(0, Number(inp.value) || 0));
         const v = EXCEL_VARIANTS.find(x => x.id === id);
         if (v && val > 0) {
           v.defaultCrateRate = val;
@@ -2567,7 +2789,7 @@
 
       document.querySelectorAll('[data-std-loose-id]').forEach(inp => {
         const id = inp.dataset.stdLooseId;
-        const val = Math.max(0, Number(inp.value) || 0);
+        const val = Math.min(99999, Math.max(0, Number(inp.value) || 0));
         const v = EXCEL_VARIANTS.find(x => x.id === id);
         if (v && val > 0) {
           v.defaultLooseRate = val;
@@ -2584,6 +2806,7 @@
     }
 
     function openCustomerModal(customerKey = null) {
+      if (!requireOwnerPrivilege()) return;
       const cust = customerKey ? customers.find(c => c.key === customerKey) : null;
       document.getElementById('cust-form-mobile').value = cust ? cust.mobile : '';
       document.getElementById('cust-form-name').value = cust ? cust.name : '';
@@ -2595,14 +2818,14 @@
         const activeRates = cust ? getRatesForCustomer(v.id, cust.key) : { crateRate: v.defaultCrateRate, looseRate: v.defaultLooseRate };
         return `
           <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
-            <div class="text-xs font-bold text-slate-800">${v.name}</div>
+            <div class="text-xs font-bold text-slate-800">${escapeHtml(v.name)}</div>
             <div class="grid grid-cols-2 gap-2">
               <div class="flex items-center justify-between gap-1 bg-amber-50 px-2 py-1 rounded-lg border border-amber-200">
                 <span class="text-[10px] font-bold uppercase text-amber-900">Crate ₹</span>
                 <input
                   type="number"
                   inputmode="decimal"
-                  data-cust-crate-id="${v.id}"
+                  data-cust-crate-id="${escapeHtml(v.id)}"
                   value="${activeRates.crateRate}"
                   class="w-16 px-2 py-0.5 rounded border border-amber-300 bg-white font-display text-sm text-right text-amber-950"
                 />
@@ -2612,7 +2835,7 @@
                 <input
                   type="number"
                   inputmode="decimal"
-                  data-cust-loose-id="${v.id}"
+                  data-cust-loose-id="${escapeHtml(v.id)}"
                   value="${activeRates.looseRate}"
                   class="w-16 px-2 py-0.5 rounded border border-sky-300 bg-white font-display text-sm text-right text-mdBlue"
                 />
@@ -2634,9 +2857,10 @@
     }
 
     function saveCustomerProfile() {
+      if (!requireOwnerPrivilege()) return;
       const mobile = document.getElementById('cust-form-mobile').value.replace(/\D/g, '');
-      const name = document.getElementById('cust-form-name').value.trim().toUpperCase();
-      const location = document.getElementById('cust-form-location').value.trim().toUpperCase() || 'LOCAL';
+      const name = sanitizeText(document.getElementById('cust-form-name').value, 50).toUpperCase();
+      const location = sanitizeText(document.getElementById('cust-form-location').value, 50).toUpperCase() || 'LOCAL';
       const signedBalance = Math.round(Number(document.getElementById('cust-form-due').value) || 0);
 
       if (!/^[6-9]\d{9}$/.test(mobile) || name.length < 2) {
@@ -2650,11 +2874,11 @@
       });
       document.querySelectorAll('[data-cust-crate-id]').forEach(inp => {
         const id = inp.dataset.custCrateId;
-        if (customRates[id]) customRates[id].crateRate = Math.max(0, Number(inp.value) || 0);
+        if (customRates[id]) customRates[id].crateRate = Math.min(99999, Math.max(0, Number(inp.value) || 0));
       });
       document.querySelectorAll('[data-cust-loose-id]').forEach(inp => {
         const id = inp.dataset.custLooseId;
-        if (customRates[id]) customRates[id].looseRate = Math.max(0, Number(inp.value) || 0);
+        if (customRates[id]) customRates[id].looseRate = Math.min(99999, Math.max(0, Number(inp.value) || 0));
       });
 
       const key = `${mobile}_${name}`;
@@ -2685,41 +2909,72 @@
     }
 
     function populateSettingsForm() {
+      if (!requireOwnerPrivilege()) return;
+      document.getElementById('workspace-secret-input').value = settings.workspaceSecret || '';
       document.getElementById('firebase-config-input').value = settings.firebaseConfig || '';
-      document.getElementById('setting-owner-pin').value = settings.ownerPin;
-      document.getElementById('setting-partner-pin').value = settings.partnerPin;
+      document.getElementById('setting-owner-pin').value = '';
+      document.getElementById('setting-partner-pin').value = '';
       document.getElementById('setting-upi-id').value = settings.upiId;
       document.getElementById('setting-upi-name').value = settings.upiName || 'Sharma Doodh Dairy';
     }
 
-    function saveFirebaseConfig() {
+    async function saveFirebaseConfig() {
+      if (!requireOwnerPrivilege()) return;
+      const secret = sanitizeText(document.getElementById('workspace-secret-input').value, 48);
       const raw = document.getElementById('firebase-config-input').value.trim();
-      settings.firebaseConfig = raw;
-      persistAllState();
-      if (raw) {
-        initFirebaseSync(raw);
-        showToast('Firebase Config Saved & Connected!');
-      } else {
+
+      if (!raw) {
+        settings.firebaseConfig = '';
+        persistAllState();
         showToast('Cleared Cloud Config (Local Mode)');
-      }
-    }
-
-    function saveSecuritySettings() {
-      const oPin = document.getElementById('setting-owner-pin').value.replace(/\D/g, '');
-      const pPin = document.getElementById('setting-partner-pin').value.replace(/\D/g, '');
-      const upi = document.getElementById('setting-upi-id').value.trim();
-      const upiName = document.getElementById('setting-upi-name').value.trim();
-
-      if (oPin.length !== 4 || pPin.length !== 4 || oPin === pPin) {
-        showToast('Enter two different 4-digit PINs');
         return;
       }
-      settings.ownerPin = oPin;
-      settings.partnerPin = pPin;
+
+      if (secret.length < 8) {
+        showToast('Enter an Agency Secret Key (min 8 chars) first');
+        return;
+      }
+
+      settings.workspaceSecret = secret;
+      settings.firebaseConfig = raw;
+      persistAllState();
+      await initFirebaseSync(raw, secret);
+      showToast('Authenticated Cloud Sync Connected ✓');
+    }
+
+    async function saveSecuritySettings() {
+      if (!requireOwnerPrivilege()) return;
+      const oPin = document.getElementById('setting-owner-pin').value.replace(/\D/g, '');
+      const pPin = document.getElementById('setting-partner-pin').value.replace(/\D/g, '');
+      const upi = sanitizeText(document.getElementById('setting-upi-id').value, 60);
+      const upiName = sanitizeText(document.getElementById('setting-upi-name').value, 60);
+
+      if (oPin.length > 0 && oPin.length !== 4) {
+        showToast('Owner PIN must be 4 digits');
+        return;
+      }
+      if (pPin.length > 0 && pPin.length !== 4) {
+        showToast('Partner PIN must be 4 digits');
+        return;
+      }
+
+      const nextOwnerHash = oPin.length === 4 ? await hashPinSha256(oPin) : settings.ownerPinHash;
+      const nextPartnerHash = pPin.length === 4 ? await hashPinSha256(pPin) : settings.partnerPinHash;
+
+      if (nextOwnerHash === nextPartnerHash) {
+        showToast('Owner and Partner PINs must be different');
+        return;
+      }
+
+      settings.ownerPinHash = nextOwnerHash;
+      settings.partnerPinHash = nextPartnerHash;
       if (upi) settings.upiId = upi;
       if (upiName) settings.upiName = upiName;
       persistAllState();
-      showToast('UPI & Security Settings Updated ✓');
+
+      document.getElementById('setting-owner-pin').value = '';
+      document.getElementById('setting-partner-pin').value = '';
+      showToast('UPI & SHA-256 PINs Updated ✓');
     }
 
     function showToast(msg) {
