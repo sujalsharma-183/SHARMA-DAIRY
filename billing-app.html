@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0B192C" />
-  <meta name="referrer" content="no-referrer" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://*.googleapis.com https://*.gstatic.com https://*.firebaseio.com https://*.cloudfunctions.net https://cdn.tailwindcss.com https://cdnjs.cloudflare.com https://api.qrserver.com data: blob:; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://www.gstatic.com https://cdnjs.cloudflare.com blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://api.qrserver.com https://placehold.co; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self';" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -1112,7 +1112,6 @@
     // =========================================================================
     async function loadAppState() {
       try {
-        // Migrate legacy v1 plaintext PINs to salted SHA-256 if present, then delete v1 key
         const legacyRaw = localStorage.getItem('sdd_pos_settings_v1');
         if (legacyRaw) {
           const leg = JSON.parse(legacyRaw);
@@ -1155,7 +1154,7 @@
       enforceSixtyDayRetention();
 
       if (settings.firebaseConfig && settings.workspaceSecret && settings.workspaceSecret.length >= 8) {
-        initFirebaseSync(settings.firebaseConfig, settings.workspaceSecret);
+        initFirebaseSync(settings.firebaseConfig, settings.workspaceSecret, false);
       }
     }
 
@@ -1181,23 +1180,25 @@
       return db.collection('workspaces').doc(safeKey).collection(subName);
     }
 
-    async function initFirebaseSync(rawConfigStr, workspaceSecret) {
+    async function initFirebaseSync(rawConfigStr, workspaceSecret, isManualTrigger = false) {
+      const ind = document.getElementById('cloud-status-indicator');
       try {
         if (!workspaceSecret || workspaceSecret.trim().length < 8) {
           showToast('Agency Secret Key must be at least 8 characters');
-          return;
+          return false;
         }
         const cfg = JSON.parse(rawConfigStr);
         if (!cfg.apiKey || !cfg.projectId) {
           showToast('Invalid Firebase Config JSON');
-          return;
+          return false;
         }
+
+        if (ind) ind.textContent = '● Connecting Cloud...';
 
         if (!firebase.apps.length) {
           firebase.initializeApp(cfg);
         }
 
-        // Authenticate session via Firebase Anonymous Auth before touching Firestore
         if (firebase.auth && !firebase.auth().currentUser) {
           await firebase.auth().signInAnonymously();
         }
@@ -1210,7 +1211,7 @@
 
         const custCol = getWorkspaceCollection('customers');
         const txCol = getWorkspaceCollection('transactions');
-        if (!custCol || !txCol) return;
+        if (!custCol || !txCol) return false;
 
         unsubCustomers = custCol.onSnapshot(snap => {
           const cloudCusts = [];
@@ -1221,9 +1222,10 @@
             localStorage.setItem(STORAGE_KEYS.CUSTOMERS, JSON.stringify(customers));
             refreshAllViews();
           }
-        }, () => {
-          const ind = document.getElementById('cloud-status-indicator');
-          if (ind) ind.textContent = '● Local Offline Mode (Auth Pending)';
+          if (ind) ind.textContent = '● Auth Cloud Sync Live';
+        }, (err) => {
+          if (ind) ind.textContent = `● Sync Error (${err.code || 'Rules'})`;
+          if (isManualTrigger) showToast(`Firestore Error: ${err.message}`);
         });
 
         unsubTransactions = txCol.orderBy('timestamp', 'desc').limit(500).onSnapshot(snap => {
@@ -1237,10 +1239,12 @@
           }
         }, () => {});
 
-        const ind = document.getElementById('cloud-status-indicator');
         if (ind) ind.textContent = '● Auth Cloud Sync Live';
+        return true;
       } catch (e) {
-        showToast('Check Firebase Config & Enable Anonymous Auth');
+        if (ind) ind.textContent = '● Auth Failed (Check Key)';
+        if (isManualTrigger) showToast(`Auth Failed: ${e.message || 'Check Firebase Auth'}`);
+        return false;
       }
     }
 
@@ -2938,8 +2942,10 @@
       settings.workspaceSecret = secret;
       settings.firebaseConfig = raw;
       persistAllState();
-      await initFirebaseSync(raw, secret);
-      showToast('Authenticated Cloud Sync Connected ✓');
+      const ok = await initFirebaseSync(raw, secret, true);
+      if (ok) {
+        showToast('Authenticated Cloud Sync Connected ✓');
+      }
     }
 
     async function saveSecuritySettings() {
@@ -2984,7 +2990,7 @@
       clearTimeout(window.__appToastTimer);
       window.__appToastTimer = setTimeout(() => {
         toast.classList.add('opacity-0');
-      }, 2400);
+      }, 3200);
     }
 
     document.addEventListener('DOMContentLoaded', () => {
